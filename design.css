@@ -1,0 +1,35 @@
+
+$f = (Resolve-Path .\deploy\index.html).Path
+$h = [IO.File]::ReadAllText($f)
+$css = Get-Content "$HOME\Downloads\design.css" -Raw
+$h = [regex]::Replace($h,'(?s)<style id="newdesign">.*?</style>','')
+$i = $h.IndexOf('/*hbfix*/')
+if($css -and $i -ge 0){ $j = $h.IndexOf('</style>',$i)+8; $h = $h.Insert($j,"<style id=`"newdesign`">$css</style>"); [IO.File]::WriteAllText($f,$h); "OK" } else { "NOT FOUND" }
+start $f@media screen{
+:root:not([data-theme="dark"]){--bg:#eef2f0;--bd:#e1e7e3}
+body{font-size:15px}
+main{max-width:1100px;padding:16px}
+.top{background:linear-gradient(135deg,#20603D,#0f7f8f 60%,#0077b6);color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 6px 18px rgba(32,96,61,.25)}
+.top h1{color:#fff;letter-spacing:.5px}
+.card{border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h2{font-size:17px}
+button,a.bt{border-radius:10px;font-weight:600;transition:transform .15s,box-shadow .15s}
+button:hover,a.bt:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.12)}
+select,input,textarea{border-radius:10px;padding:8px 10px}
+:focus-visible{outline:3px solid #00A1DE;outline-offset:2px}
+.st{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.st>div{background:var(--card);border-radius:14px;border-top:5px solid #0077b6;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.st>div:nth-child(7n+2){border-top-color:#1f8a5b}
+.st>div:nth-child(7n+3){border-top-color:#c27803}
+.st>div:nth-child(7n+4){border-top-color:#7b2d8e}
+.st>div:nth-child(7n+5){border-top-color:#c2410c}
+.st>div:nth-child(7n+6){border-top-color:#b3261e}
+.st>div:nth-child(7n){border-top-color:#00796b}
+.st b{font-size:28px}
+th{text-transform:uppercase;letter-spacing:.04em;padding:9px 8px;border-bottom:2px solid var(--ac)}
+td{padding:8px}
+tbody tr:hover td{background:rgba(0,161,222,.09)}
+nav#nav button{border:0}
+nav#nav button:hover{background:rgba(0,161,222,.12)}
+nav#nav button.on{background:var(--ac)}
+}
