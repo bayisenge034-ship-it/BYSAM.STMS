@@ -108,7 +108,7 @@ nav#nav{border-radius:0 20px 20px 0;box-shadow:12px 0 40px rgba(0,0,0,.2)}nav#na
 <nav id="nav"></nav>
 <div id="ov" onclick="closeMenu()"></div>
 <div id="v"></div>
-<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Watermark + account</span></p>
+<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Term lock</span></p>
 </main>
 <script>
 window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b3261e;color:#fff;padding:10px;border-radius:8px;font-size:13px;cursor:pointer';document.body.appendChild(b)}b.textContent='Error: '+(e.message||'unknown')+(e.lineno?' (line '+e.lineno+')':'')+'. Please send this message to the developer. Tap to hide.';b.onclick=function(){b.remove()}});
@@ -1274,4 +1274,56 @@ function stampPdf(d){var n=d.internal.getNumberOfPages(),cur=d.internal.getCurre
 #ub.accbl{position:fixed;left:10px;bottom:10px;top:auto;right:auto;z-index:40;width:auto;max-width:min(320px,calc(100vw - 20px));margin:0;padding:8px 12px;border-radius:12px;background:#fff;color:#1d2b26;border:1px solid #cdd8d2;box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:12px;word-break:break-word}
 body.hasacc{padding-bottom:130px}
 </style>
+<script>
+/* CLOSING TERMS. The rule is enforced by Supabase (term_lock.sql); this only shows it. */
+var LK={uid:'',at:0,locks:{},reqs:[],missing:false};
+function lkOn(){return!!(window.cloud&&cloud.sb&&AUTH==='in')}
+function lkClosed(k){var t=LK.locks[k];return!!t&&new Date(t).getTime()<=Date.now()}
+function lkReq(cid,sid){return LK.reqs.filter(function(r){return r.user_id===cloud.user.uid&&r.term_key===db.cur&&r.class_id===cid&&r.subject_id===sid})[0]}
+function lkOpenFor(cid,sid){if(!lkOn()||!lkClosed(db.cur))return true;return LK.reqs.some(function(r){return r.user_id===cloud.user.uid&&r.term_key===db.cur&&r.class_id===cid&&r.subject_id===sid&&r.status==='approved'&&new Date(r.expires_at).getTime()>Date.now()})}
+async function lkLoad(force){if(!lkOn())return;if(!force&&LK.uid===cloud.user.uid&&Date.now()-LK.at<30000)return;
+ LK.uid=cloud.user.uid;LK.at=Date.now();var before=JSON.stringify([LK.locks,LK.reqs,LK.missing]),sb=sbClient();
+ try{var a=await sb.from('term_locks').select('term_key,lock_at'),b=await sb.from('unlock_requests').select('*').order('created_at',{ascending:false}).limit(100);
+  if(a.error||b.error){LK.missing=/exist|schema cache|find the table/i.test((a.error||b.error).message)}
+  else{LK.missing=false;LK.locks={};a.data.forEach(function(x){LK.locks[x.term_key]=x.lock_at});LK.reqs=b.data}}catch(e){}
+ if(JSON.stringify([LK.locks,LK.reqs,LK.missing])!==before)go()}
+function lkBar(){if(!lkOn()||!db.cur||!lkClosed(db.cur)||['marks','midt','att'].indexOf(S.tab)<0)return'';
+ var c=C(),s=SB();if(!c||!s)return'';var r=lkReq(c.id,s.id);
+ if(lkOpenFor(c.id,s.id))return'<div class="card" style="border-color:#2e9e4f"><b>'+esc(db.cur.replace('|',', '))+' is closed, but opened for you</b> for '+esc(c.name)+' – '+esc(s.name)+' until '+esc(exLoc(r.expires_at))+'.</div>';
+ var h='<div class="card" style="border-color:#d32f2f"><h2>🔒 '+esc(db.cur.replace('|',', '))+' is closed</h2><p>You can view and export, but not change anything.</p>';
+ if(r&&r.status==='pending')return h+'<p><b>Your request for '+esc(c.name)+' – '+esc(s.name)+' is waiting for the administrator.</b></p><button onclick="lkLoad(true)">Check again</button></div>';
+ return h+(r&&r.status==='rejected'?'<p class="bad">Your last request was rejected.</p>':'')+'<label class="mu">Why do you need '+esc(c.name)+' – '+esc(s.name)+' opened?<br><textarea id="lk_r" rows="2" style="width:100%"></textarea></label><div class="row"><button class="pri" id="lk_send" onclick="lkAsk()">Ask the administrator to open</button></div></div>'}
+async function lkAsk(){var c=C(),s=SB(),t=$('lk_r').value.trim();if(t.length<5){alert('Please write the reason.');return}$('lk_send').disabled=true;
+ var r=await sbClient().from('unlock_requests').insert({user_id:cloud.user.uid,term_key:db.cur,class_id:c.id,class_name:c.name,subject_id:s.id,subject_name:s.name,reason:t});
+ if(r.error){alert('Not sent: '+r.error.message);$('lk_send').disabled=false;return}lkLoad(true)}
+var LKFN=/\b(setM|setET|midSet|midMax|applyGrp|addUnit|unitF|delUnit|setA|allP|setW|setGrp|autoGrp)\(|db\.meth/;
+function lkDisable(){var c=C(),s=SB();if(!c||!s||['marks','midt','att'].indexOf(S.tab)<0||lkOpenFor(c.id,s.id))return;
+ Array.prototype.forEach.call($('v').querySelectorAll('input,select,button'),function(e){if(LKFN.test((e.getAttribute('onchange')||'')+(e.getAttribute('onclick')||'')))e.disabled=true})}
+function lkGuard(fn){return function(){if(!lkOpenFor(S.cls,S.sub)){alert('This term is closed. Ask the administrator to open it.');return}return fn.apply(this,arguments)}}
+setM=lkGuard(setM);setET=lkGuard(setET);midSet=lkGuard(midSet);midMax=lkGuard(midMax);applyGrp=lkGuard(applyGrp);addUnit=lkGuard(addUnit);unitF=lkGuard(unitF);delUnit=lkGuard(delUnit);setA=lkGuard(setA);allP=lkGuard(allP);
+(function(){var mu=midUnit;midUnit=function(c,s){if(lkOpenFor(c.id,s.id))return mu(c,s);return(db.units[c.id+'|'+s.id]||[]).find(function(x){return x.cat==='MT'})||{id:'-',cat:'MT',name:'Midterm',max:100}};
+ var w=setW;setW=function(){if(lkOn()&&lkClosed(db.cur)){alert('Weights cannot change while a closed term is open.');go();return}return w.apply(this,arguments)};
+ var dc=delCls;delCls=function(){if(lkOn()&&lkClosed(db.cur)){alert('Switch to an open term before deleting a class.');return}return dc.apply(this,arguments)};
+ /* if the server refuses a save, go back to the saved copy so later work is not blocked */
+ var en=sbEnter;sbEnter=function(u){var mk=sbAdapter;sbAdapter=function(x){var a=mk(x),sv=a.save;a.save=function(d){return sv(d).catch(function(e){if(/TERM_LOCKED/.test(e.message||'')){alert('Not saved: that term is closed by the administrator. The page will reload the last saved data.');location.reload()}throw e})};return a};try{return en(u)}finally{sbAdapter=mk}}})();
+/* administrator */
+function lkAdmin(){var years=yearList();return'<div class="card"><h2>Close terms</h2>'+(LK.missing?'<p class="bad"><b>Not active yet:</b> run the file term_lock.sql once in Supabase → SQL Editor, then reload.</p>':'')+
+ '<div class="row">'+sel2('lk_y',years,yNorm((db.profile||{}).year))+sel2('lk_t',TERMS,(db.profile||{}).term)+'<button class="pri" onclick="lkClose(false)">Close now</button><label class="mu">or close automatically on<br><input type="datetime-local" id="lk_d"></label><button onclick="lkClose(true)">Set date</button></div>'+
+ (Object.keys(LK.locks).sort().map(function(k){return'<div class="row"><b>'+esc(k.replace('|',', '))+'</b><span class="mu">'+(lkClosed(k)?'Closed since ':'Will close on ')+esc(exLoc(LK.locks[k]))+'</span><button onclick="lkRemove(\''+esc(k)+'\')">Reopen for everyone</button></div>'}).join('')||'<p class="mu">No term is closed.</p>')+'</div>'+
+ '<div class="card"><h2>Requests to open</h2>'+(LK.reqs.length?'<div class="sc"><table><tr><th>Teacher</th><th>Term</th><th>Class / subject</th><th>Reason</th><th>Asked</th><th>Status</th></tr>'+LK.reqs.map(function(r){return'<tr><td>'+esc(r.email||'')+'</td><td>'+esc(r.term_key.replace('|',', '))+'</td><td>'+esc(r.class_name+' – '+r.subject_name)+'</td><td>'+esc(r.reason)+'</td><td>'+esc(exLoc(r.created_at))+'</td><td>'+(r.status==='pending'?'<button class="pri" onclick="lkDecide('+r.id+',\'approved\')">Approve (24 hours)</button> <button onclick="lkDecide('+r.id+',\'rejected\')">Reject</button>':esc(r.status)+(r.decided_at?' · '+esc(exLoc(r.decided_at)):''))+'</td></tr>'}).join('')+'</table></div>':'<p class="mu">No requests.</p>')+'<div class="row"><button onclick="lkLoad(true)">Refresh</button><button onclick="lkHistory()">Show changes made in closed terms</button></div><div id="lk_h"></div></div>'}
+async function lkClose(later){var k=tkey($('lk_y').value,$('lk_t').value),when=null;
+ if(later){if(!$('lk_d').value){alert('Choose the date and time.');return}when=new Date($('lk_d').value).toISOString()}
+ else if(!confirm('Close '+k.replace('|',', ')+' for all teachers now? Check that everyone has finished recording.'))return;
+ var row={term_key:k};if(when)row.lock_at=when;var sb=sbClient(),d=await sb.from('term_locks').delete().eq('term_key',k),r=d.error?d:await sb.from('term_locks').insert(row);
+ if(r.error)alert('Failed: '+r.error.message);lkLoad(true)}
+async function lkRemove(k){if(!confirm('Reopen '+k.replace('|',', ')+' for everyone?'))return;var r=await sbClient().from('term_locks').delete().eq('term_key',k);if(r.error)alert('Failed: '+r.error.message);lkLoad(true)}
+async function lkDecide(id,st){var r=await sbClient().from('unlock_requests').update({status:st}).eq('id',id);if(r.error)alert('Failed: '+r.error.message);lkLoad(true)}
+async function lkHistory(){var r=await sbClient().from('mark_history').select('*').order('changed_at',{ascending:false}).limit(200),el=$('lk_h');if(!el)return;
+ if(r.error){el.textContent='Could not load: '+r.error.message;return}
+ var who={};LK.reqs.forEach(function(x){who[x.user_id]=x.email});
+ el.innerHTML=r.data.length?'<div class="sc"><table><tr><th>When</th><th>Teacher</th><th>Term</th><th>Student / item</th><th>Old</th><th>New</th></tr>'+r.data.map(function(x){var p=x.mark_key.replace(/^[a-z]+:/,'').split('|'),n=p.join(' ');
+  CMB.list&&CMB.list.concat([{d:db}]).forEach(function(t){(t.d.classes||[]).forEach(function(c){if(c.id!==p[0])return;var st=(c.students||[]).find(function(s){return s.id===p[2]});n=c.name+(st?' – '+st.name:'')})});
+  return'<tr><td>'+esc(exLoc(x.changed_at))+'</td><td>'+esc(who[x.user_id]||'')+'</td><td>'+esc(x.term_key.replace('|',', '))+'</td><td>'+esc(n)+'</td><td>'+esc(String(x.old_value===null?'–':x.old_value).slice(0,60))+'</td><td>'+esc(String(x.new_value===null?'–':x.new_value).slice(0,60))+'</td></tr>'}).join('')+'</table></div>':'<p class="mu">No changes yet.</p>'}
+(function(){var f=go;go=function(){var r=f.apply(this,arguments);if(lkOn()){var v=$('v');v.insertAdjacentHTML('afterbegin',lkBar());if(S.tab==='adm'&&cloud.isAdmin)v.insertAdjacentHTML('afterbegin',lkAdmin());lkDisable();lkLoad(false)}return r}})();
+</script>
 </body></html>
