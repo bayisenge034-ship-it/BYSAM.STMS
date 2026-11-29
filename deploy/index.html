@@ -1,13 +1,14 @@
 <!DOCTYPE html>
+<!-- saved from url=(0044)https://bysam-stms.bayisenge034.workers.dev/ -->
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BYSAM.STMS</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="./BYSAM.STMS_files/supabase.min.js.download"></script>
+<script src="./BYSAM.STMS_files/xlsx.full.min.js.download"></script>
+<script src="./BYSAM.STMS_files/pdf.min.js.download"></script>
+<script src="./BYSAM.STMS_files/jspdf.umd.min.js.download"></script>
+<script src="./BYSAM.STMS_files/jspdf.plugin.autotable.min.js.download"></script>
+<script src="./BYSAM.STMS_files/chart.umd.min.js.download"></script>
 <style>
 :root{--bg:#f6f7f4;--card:#fff;--tx:#1d2420;--mu:#66706a;--ac:#20603D;--acx:#fff;--bd:#dfe3dc;--bad:#b3261e;--warn:#b7791f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141815;--card:#1c211d;--tx:#e8ece8;--mu:#9aa59e;--ac:#4cc38a;--acx:#0d1a12;--bd:#2c342e;--bad:#ff8a80;--warn:#f0b75a}}
@@ -79,7 +80,7 @@ nav#nav.open{transform:none}nav#nav button{text-align:left;width:100%;padding:11
 .zc{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800}.zok{background:rgba(32,96,61,.16);color:var(--ac)}.zno{background:rgba(179,38,30,.16);color:var(--bad)}
 .zm{height:5px;border-radius:99px;background:var(--bd);margin-top:3px;min-width:56px}.zm i{display:block;height:100%;border-radius:99px}
 details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:8px}
-</style><style>/*hbfix*/#hb{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:44px;height:44px;background:#1f6b45!important;border:1px solid #0f3d27!important;border-radius:8px;cursor:pointer;padding:0}#hb i{display:block!important;width:24px;height:3px;background:#fff!important;border-radius:2px}</style><link rel="stylesheet" href="design.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+</style><style>/*hbfix*/#hb{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:44px;height:44px;background:#1f6b45!important;border:1px solid #0f3d27!important;border-radius:8px;cursor:pointer;padding:0}#hb i{display:block!important;width:24px;height:3px;background:#fff!important;border-radius:2px}</style><link rel="stylesheet" href="./BYSAM.STMS_files/design.css"><link rel="preconnect" href="https://fonts.googleapis.com/"><link href="./BYSAM.STMS_files/css2" rel="stylesheet">
 <style>/*newdesign*/
 body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 500px at 85% -10%,rgba(0,161,222,.12),transparent 60%),radial-gradient(900px 500px at -10% 0,rgba(32,96,61,.12),transparent 55%),var(--bg);background-attachment:fixed}
 .flag{height:5px;border-radius:99px;margin-bottom:12px}
@@ -107,8 +108,8 @@ nav#nav{border-radius:0 20px 20px 0;box-shadow:12px 0 40px rgba(0,0,0,.2)}nav#na
 <div class="row mu" id="ub"></div>
 <nav id="nav"></nav>
 <div id="ov" onclick="closeMenu()"></div>
-<div id="v"></div>
-<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Term lock</span></p>
+<div id="v"><div class="card"><h2>Sign in</h2><div class="row"><button class="on" onclick="S.sm='in';go()" fdprocessedid="n22zj7">Sign in</button><button class="" onclick="S.sm='new';go()" fdprocessedid="7ah7jb">Create account</button></div><form onsubmit="sbSubmit();return false" class="fg" style="max-width:420px"><label class="mu">Email address<br><input id="sb_e" type="email" autocomplete="email" autocapitalize="none" fdprocessedid="v82dv"></label><label class="mu">Password (at least 6 characters)<br><input id="sb_p" type="password" autocomplete="current-password" fdprocessedid="wgiwml"></label><div><button class="pri" type="submit" fdprocessedid="6o0i6">Sign in</button></div><p id="sb_m" class="bad"></p></form><p><button onclick="S.sm='forgot';go()" fdprocessedid="j0s6gm">Forgot your password?</button></p><p class="mu">Your data is stored securely online and only you can see it. Sign in from any phone or computer to continue where you stopped.</p></div></div>
+<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Class Teacher + Parent ID</span></p>
 </main>
 <script>
 window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b3261e;color:#fff;padding:10px;border-radius:8px;font-size:13px;cursor:pointer';document.body.appendChild(b)}b.textContent='Error: '+(e.message||'unknown')+(e.lineno?' (line '+e.lineno+')':'')+'. Please send this message to the developer. Tap to hide.';b.onclick=function(){b.remove()}});
@@ -1325,5 +1326,119 @@ async function lkHistory(){var r=await sbClient().from('mark_history').select('*
   CMB.list&&CMB.list.concat([{d:db}]).forEach(function(t){(t.d.classes||[]).forEach(function(c){if(c.id!==p[0])return;var st=(c.students||[]).find(function(s){return s.id===p[2]});n=c.name+(st?' – '+st.name:'')})});
   return'<tr><td>'+esc(exLoc(x.changed_at))+'</td><td>'+esc(who[x.user_id]||'')+'</td><td>'+esc(x.term_key.replace('|',', '))+'</td><td>'+esc(n)+'</td><td>'+esc(String(x.old_value===null?'–':x.old_value).slice(0,60))+'</td><td>'+esc(String(x.new_value===null?'–':x.new_value).slice(0,60))+'</td></tr>'}).join('')+'</table></div>':'<p class="mu">No changes yet.</p>'}
 (function(){var f=go;go=function(){var r=f.apply(this,arguments);if(lkOn()){var v=$('v');v.insertAdjacentHTML('afterbegin',lkBar());if(S.tab==='adm'&&cloud.isAdmin)v.insertAdjacentHTML('afterbegin',lkAdmin());lkDisable();lkLoad(false)}return r}})();
+</script><script>
+/* CLASS TEACHER ASSIGNMENT (Admin approves) + PARENT NATIONAL ID (RLS protected, separate table) */
+var CT={uid:null,cls:null,rows:[],users:[],err:null,loading:false};
+function ctOn(){return!!(window.cloud&&cloud.sb&&cloud.user&&AUTH==='in')}
+async function ctLoad(){
+ CT.loading=true;CT.uid=cloud.user.uid;CT.err=null;
+ try{
+  var sb=sbClient(),a=await sb.from('school_classes').select('id,name').order('name');if(a.error)throw a.error;
+  var b=await sb.from('class_teachers').select('id,class_id,teacher_id,status,requested_at');if(b.error)throw b.error;
+  CT.cls=a.data||[];CT.rows=b.data||[]
+ }catch(e){CT.cls=[];CT.rows=[];CT.err=e.message||String(e)}
+ CT.loading=false
+}
+function ctClassId(c){var k=nrm(c.name),m=(CT.cls||[]).find(function(x){return nrm(x.name)===k});return m?m.id:null}
+function ctMine(cid){return CT.rows.find(function(r){return r.class_id===cid&&r.teacher_id===cloud.user.uid})}
+function ctCan(cid){return!!cid&&(cloud.isAdmin||!!(ctMine(cid)&&ctMine(cid).status==='approved'))}
+
+/* ---- Students tab: Parent National ID field ---- */
+(function(){
+ var f0=stu,MK='<div class="row" style="margin-top:12px"><button class="pri" onclick="saveStu(false)">';
+ stu=function(){
+  var h=f0.apply(this,arguments);
+  if(!ctOn()||!S.sid)return h;
+  if(CT.uid!==cloud.user.uid||CT.cls===null){if(!CT.loading)ctLoad().then(function(){go()});return h}
+  var c=C();if(!c||h.indexOf(MK)<0)return h;
+  var cid=ctClassId(c),box;
+  if(ctCan(cid)){
+   box='<h2 class="mu" style="margin-top:12px">Parent / guardian National ID</h2><div class="fg"><label class="mu">National ID number (16 digits)<br><input id="f_pid" inputmode="numeric" maxlength="22" autocomplete="off" placeholder="Loading…"></label></div><p class="mu">Only the Admin and the approved Class Teacher of '+esc(c.name)+' can see or change this. It is stored separately and protected by the database.</p>';
+   setTimeout(ctFill,0)
+  }else if(CT.err){
+   box='<p class="bad mu">Parent National ID is not available: '+esc(CT.err)+'</p>'
+  }else if(!cid){
+   box='<p class="mu">Parent National ID: '+esc(c.name)+' is not in the school class list yet. Ask the Admin to add it.</p>'
+  }else{
+   var r=ctMine(cid);
+   box='<h2 class="mu" style="margin-top:12px">Parent / guardian National ID</h2>'+(r&&r.status==='pending'?'<p class="mu">Your request to be Class Teacher of '+esc(c.name)+' is waiting for the Admin.</p>':'<p class="mu">Only the Class Teacher approved by the Admin can write this.'+(r&&r.status==='rejected'?' Your last request was rejected.':'')+'</p><button type="button" onclick="ctRequest(\''+cid+'\')">Ask the Admin to make me Class Teacher of '+esc(c.name)+'</button>')
+  }
+  return h.replace(MK,function(){return box+MK})
+ }
+})();
+async function ctFill(){
+ var c=C(),el=$('f_pid');if(!c||!el||!S.sid)return;
+ var st=c.students.find(function(x){return x.id===S.sid}),cid=ctClassId(c);if(!st||!cid)return;
+ var r=await sbClient().from('student_parent_ids').select('parent_national_id').eq('class_id',cid).eq('student_ref',nrm(st.name)).maybeSingle(),e2=$('f_pid');
+ if(!e2)return;
+ if(r.error){e2.placeholder='Could not load: '+r.error.message;return}
+ e2.placeholder='16 digits';if(r.data&&!e2.value)e2.value=r.data.parent_national_id||''
+}
+(function(){
+ var f0=saveStu;
+ saveStu=function(next){
+  var el=$('f_pid');if(!el||!ctOn())return f0.apply(this,arguments);
+  var c=C(),st=c.students.find(function(x){return x.id===S.sid}),v=el.value.replace(/[\s-]/g,'');
+  if(v&&!/^[0-9]{16}$/.test(v)){alert('The National ID must be 16 digits.');el.focus();return}
+  var cid=ctClassId(c),oldRef=nrm(st.name),r=f0.apply(this,arguments);
+  ctSavePid(cid,oldRef,nrm(st.name),v);return r
+ }
+})();
+async function ctSavePid(cid,oldRef,newRef,v){
+ if(!cid)return;var sb=sbClient(),u=cloud.user.uid,now=new Date().toISOString();
+ try{
+  if(oldRef!==newRef){var m=await sb.from('student_parent_ids').update({student_ref:newRef,updated_by:u,updated_at:now}).eq('class_id',cid).eq('student_ref',oldRef);if(m.error)throw m.error}
+  if(v){var r=await sb.from('student_parent_ids').upsert({class_id:cid,student_ref:newRef,parent_national_id:v,updated_by:u,updated_at:now},{onConflict:'class_id,student_ref'});if(r.error)throw r.error}
+  else{var q=await sb.from('student_parent_ids').update({parent_national_id:null,updated_by:u,updated_at:now}).eq('class_id',cid).eq('student_ref',newRef);if(q.error)throw q.error}
+ }catch(e){alert('Parent National ID was not saved: '+(e.message||e))}
+}
+async function ctRequest(cid){
+ var r=await sbClient().from('class_teachers').insert({class_id:cid,teacher_id:cloud.user.uid,status:'pending'});
+ if(r.error&&!/duplicate|unique/i.test(r.error.message)){alert('Could not send the request: '+r.error.message);return}
+ await ctLoad();go()
+}
+
+/* ---- Admin tab: Class Teacher Assignment ---- */
+(function(){
+ var f0=adm;
+ adm=function(){var h=f0.apply(this,arguments);if(!ctOn()||!cloud.isAdmin)return h;setTimeout(ctAdmLoad,0);return h+'<div class="card"><h2>Class Teacher Assignment</h2><div id="ctadm">Loading…</div></div>'}
+})();
+async function ctAdmLoad(){
+ var el=$('ctadm');if(!el)return;
+ await ctLoad();try{CT.users=await cloud.users()}catch(e){CT.users=[]}
+ if(!$('ctadm'))return;el=$('ctadm');
+ if(CT.err){el.innerHTML='<p class="bad">'+esc(CT.err)+'</p>';return}
+ var U={},N={};CT.users.forEach(function(u){U[u.uid]=u});CT.cls.forEach(function(c){N[c.id]=c.name});
+ var tch=CT.users.filter(function(u){return u.status==='approved'}).sort(function(a,b){return String(a.name||a.email).localeCompare(String(b.name||b.email))});
+ var rows=CT.rows.slice().sort(function(a,b){return(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||String(N[a.class_id]).localeCompare(String(N[b.class_id]))});
+ var h='<p class="mu">Only you can approve a Class Teacher. An approved Class Teacher can write the Parent National ID of that class only. One Class Teacher per class.</p>';
+ if(!CT.cls.length)h+='<p class="bad">The school class list is empty, so there is no class to choose.</p>';
+ h+='<div class="row"><select id="ct_t"><option value="">Select teacher</option>'+tch.map(function(u){return'<option value="'+esc(u.uid)+'">'+esc((u.name?u.name+' – ':'')+(u.email||''))+'</option>'}).join('')+'</select><select id="ct_c"><option value="">Select class</option>'+CT.cls.map(function(c){return'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'}).join('')+'</select><button class="pri" onclick="ctAssign()">Approve assignment</button></div>';
+ h+=rows.length?'<div class="sc"><table><tr><th>Teacher</th><th>Class</th><th>Status</th><th>Action</th></tr>'+rows.map(function(r){var u=U[r.teacher_id]||{},b=function(s,l,p){return'<button'+(p?' class="pri"':'')+' onclick="ctSet(\''+r.id+'\',\''+s+'\')">'+l+'</button> '};
+  return'<tr><td>'+esc(u.name||u.email||r.teacher_id)+'</td><td>'+esc(N[r.class_id]||'?')+'</td><td class="b '+(r.status==='pending'?'bad':'')+'">'+esc(r.status)+'</td><td>'+(r.status==='pending'?b('approved','Approve',1)+b('rejected','Reject'):r.status==='approved'?'':b('approved','Approve',1))+'<button onclick="ctRemove(\''+r.id+'\')">Remove</button></td></tr>'}).join('')+'</table></div>':'<p class="mu">No assignments yet.</p>';
+ el.innerHTML=h
+}
+async function ctApprove(cid,tid,rowId){
+ var sb=sbClient(),u=cloud.user.uid,now=new Date().toISOString();
+ var other=CT.rows.find(function(r){return r.class_id===cid&&r.status==='approved'&&r.teacher_id!==tid});
+ if(other){if(!confirm('This class already has an approved Class Teacher. Replace them?'))return;
+  var o=await sb.from('class_teachers').update({status:'rejected',decided_by:u,decided_at:now}).eq('id',other.id);if(o.error){alert('Failed: '+o.error.message);return}}
+ var r=rowId?await sb.from('class_teachers').update({status:'approved',decided_by:u,decided_at:now}).eq('id',rowId)
+  :await sb.from('class_teachers').insert({class_id:cid,teacher_id:tid,status:'approved',decided_by:u,decided_at:now});
+ if(r.error)alert('Failed: '+r.error.message);ctAdmLoad()
+}
+function ctAssign(){
+ var t=$('ct_t').value,c=$('ct_c').value;if(!t||!c){alert('Choose the teacher and the class.');return}
+ var ex=CT.rows.find(function(r){return r.class_id===c&&r.teacher_id===t});ctApprove(c,t,ex?ex.id:null)
+}
+function ctSet(id,st){
+ var r=CT.rows.find(function(x){return x.id===id});if(!r)return;
+ if(st==='approved')return ctApprove(r.class_id,r.teacher_id,id);
+ sbClient().from('class_teachers').update({status:st,decided_by:cloud.user.uid,decided_at:new Date().toISOString()}).eq('id',id).then(function(x){if(x.error)alert('Failed: '+x.error.message);ctAdmLoad()})
+}
+function ctRemove(id){
+ if(!confirm('Remove this assignment?'))return;
+ sbClient().from('class_teachers').delete().eq('id',id).then(function(x){if(x.error)alert('Failed: '+x.error.message);ctAdmLoad()})
+}
 </script>
-</body></html>
+<span id="PING_IFRAME_FORM_DETECTION" style="display: none;"></span></body></html>
