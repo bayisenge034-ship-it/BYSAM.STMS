@@ -1,0 +1,80 @@
+﻿:root:not([data-theme="dark"]) {
+  --bg: #eef2f0;
+  --bd: #e1e7e3;
+}
+
+body {
+  font-size: 15px;
+}
+
+main {
+  max-width: 1250px;
+  padding: 20px;
+}
+
+.top {
+  background: linear-gradient(135deg, #20603d, #0f7f8f 60%, #0077b6);
+  color: white;
+  border-radius: 16px;
+  padding: 14px 20px;
+  box-shadow: 0 6px 18px rgba(32,96,61,.25);
+}
+
+.top h1 {
+  color: white;
+}
+
+.card {
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.06);
+}
+
+.st {
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+  gap: 12px;
+}
+
+.st > div {
+  background: var(--card);
+  border-radius: 14px;
+  border-top: 5px solid #0077b6;
+  padding: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.st > div:nth-child(7n+2) { border-top-color: #1f8a5b; }
+.st > div:nth-child(7n+3) { border-top-color: #c27803; }
+.st > div:nth-child(7n+4) { border-top-color: #7b2d8e; }
+.st > div:nth-child(7n+5) { border-top-color: #c2410c; }
+.st > div:nth-child(7n+6) { border-top-color: #b3261e; }
+
+.st b {
+  font-size: 28px;
+}
+
+button, a.bt {
+  border-radius: 10px;
+  font-weight: 600;
+  transition: transform .15s, box-shadow .15s;
+}
+
+button:hover, a.bt:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0,0,0,.12);
+}
+
+select, input, textarea {
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+:focus-visible {
+  outline: 3px solid #00A1DE;
+  outline-offset: 2px;
+}
+
+tbody tr:hover td {
+  background: rgba(0,161,222,.09);
+}
+

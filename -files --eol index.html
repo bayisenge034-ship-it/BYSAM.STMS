@@ -1,0 +1,35 @@
+warning: in the working copy of 'index.html', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/index.html b/index.html[m
+[1mindex 6305f1a..eba0c82 100644[m
+[1m--- a/index.html[m
+[1m+++ b/index.html[m
+[36m@@ -105,8 +105,8 @@[m [mfunction go(){closeMenu();[m
+  if(AUTH==='sbreset'){$('nav').innerHTML='';$('hb').style.display='none';$('ub').innerHTML='';$('v').innerHTML=sbResetHTML();return}[m
+  if(AUTH==='lout'){$('nav').innerHTML='';$('hb').style.display='none';$('ub').innerHTML='';$('v').innerHTML=sbKeyCard()+lAuthHTML();return}[m
+  if(AUTH==='out'){$('nav').innerHTML='';$('hb').style.display='none';$('ub').innerHTML='';$('v').innerHTML='<div class="card"><h2>Sign in</h2><p>Sign in with your Gmail account to open your own classes, marks and attendance from any phone or computer.</p><button class="pri" onclick="cloud.login().catch(function(e){alert(\'Sign-in failed: \'+e.message)})">Sign in with Google</button></div>';return}[m
+[31m- if(AUTH==='pending'||AUTH==='blocked'){$('nav').innerHTML='';$('hb').style.display='none';$('ub').innerHTML='';$('v').innerHTML='<div class="card"><h2>'+(AUTH==='pending'?'Waiting for approval':'Access not allowed')+'</h2><p>'+(AUTH==='pending'?'Your account ('+esc(cloud.user.email||'')+') is registered. The administrator must approve it before you can use the system. Please try again later.':'Your account is not approved. Please contact the administrator.')+'</p><button class="pri" onclick="window.dispatchEvent(new Event(\'authchange\'))">Check again</button> <button onclick="cloud.logout()">Sign out</button></div>';return}[m
+[31m- $('ub').innerHTML=AUTH==='in'?esc(cloud.user.email||'')+(cloud.isAdmin?' <b>(Admin)</b>':'')+' <button onclick="cloud.logout()">Sign out</button> <span id="sv">'+esc(ST)+'</span>':(LU?'Signed in as <b>'+esc(LU)+'</b> <button onclick="lOut()">Sign out</button> <span class="mu">Data is saved in this browser only – use the Backup tab.</span>':'<b class="bad">Not connected – data is saved in this browser only.</b> '+esc(window.cloudWhy||''));[m
+[32m+[m[32m if(AUTH==='pending'||AUTH==='blocked'){$('nav').innerHTML='';$('hb').style.display='none';$('ub').innerHTML='';$('v').innerHTML='<div class="card"><h2>'+(AUTH==='pending'?'Waiting for approval':'Access not allowed')+'</h2><p>'+(AUTH==='pending'?'Your account ('+esc(cloud.user.email||'')+') is registered. The administrator must approve it before you can use the system. Please try again later.':'Your account is not approved. Please contact the administrator.')+'</p><button class="pri" onclick="window.dispatchEvent(new Event(\'authchange\'))">Check again</button> <button onclick="cloud.logout().catch(function(e){alert(\'Sign-out failed: \'+e.message)})">Sign out</button></div>';return}[m
+[32m+[m[32m $('ub').innerHTML=AUTH==='in'?esc(cloud.user.email||'')+(cloud.isAdmin?' <b>(Admin)</b>':'')+' <button onclick="cloud.logout().catch(function(e){alert(\'Sign-out failed: \'+e.message)})">Sign out</button> <span id="sv">'+esc(ST)+'</span>':(LU?'Signed in as <b>'+esc(LU)+'</b> <button onclick="lOut()">Sign out</button> <span class="mu">Data is saved in this browser only – use the Backup tab.</span>':'<b class="bad">Not connected – data is saved in this browser only.</b> '+esc(window.cloudWhy||''));[m
+  if(!db.profile)S.tab='prof';[m
+  if(db.profile&&db.subjects.some(function(x){return x.id===db.profile.sub}))S.sub=db.profile.sub;else if(!SB())S.sub=db.subjects[0]?db.subjects[0].id:'';[m
+  nav();$('v').innerHTML=({dash:dash,adm:adm,cmb:cmb,ntf:notify,prof:function(){return prof()+accCard()},setup:setup,stu:stu,marks:marks,att:att,ana:ana,cert:cert,rep:repTab,bak:bak})[S.tab]();if(S.tab==='ana')drawCharts();if(S.tab==='dash')drawDash()}[m
+[36m@@ -352,10 +352,16 @@[m [mfunction sbClient(){if(!SBC)SBC=window.supabase.createClient(SBURL,SBKEY,{auth:{[m
+ function sbBase(){return location.origin+location.pathname}[m
+ function sbAdapter(user){var sb=sbClient();var a={sb:1,user:{uid:user.id,email:user.email},isAdmin:false,[m
+  login:function(){return Promise.resolve()},[m
+[31m- me:function(){return Promise.resolve('approved')},[m
+[32m+[m[32m me:function(){return sb.rpc('is_admin').then(function(r){if(r.error)throw r.error;a.isAdmin=r.data===true;if(a.isAdmin)return 'approved';[m
+[32m+[m[32m  return sb.from('user_profiles').select('status').eq('user_id',user.id).maybeSingle().then(function(q){if(q.error)throw q.error;[m
+[32m+[m[32m   if(q.data)return q.data.status;[m
+[32m+[m[32m   return sb.from('user_profiles').insert({user_id:user.id,email:user.email,name:(user.user_metadata&&user.user_metadata.full_name)||'',status:'pending'}).then(function(i){if(i.error)throw i.error;return 'pending'})})})},[m
+[32m+[m[32m users:function(){return sb.from('user_profiles').select('user_id,email,name,status,created_at').then(function(r){if(r.error)throw r.error;return r.data.map(function(x){return{uid:x.user_id,email:x.email,name:x.name,status:x.status,created:x.created_at?new Date(x.created_at).getTime():0}})})},[m
+[32m+[m[32m setStatus:function(uid,st){return sb.from('user_profiles').update({status:st}).eq('user_id',uid).then(function(r){if(r.error)throw r.error})},[m
+[32m+[m[32m loadFor:function(uid){return sb.from('bysam_data').select('app_data').eq('user_id',uid).maybeSingle().then(function(r){if(r.error)throw r.error;return r.data?r.data.app_data:null})},[m
+  load:function(){return sb.from('bysam_data').select('app_data').eq('user_id',user.id).maybeSingle().then(function(r){if(r.error)throw r.error;return r.data?r.data.app_data:null})},[m
+  save:function(d){return sb.from('bysam_data').upsert({user_id:user.id,app_data:d,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(function(r){if(r.error)throw r.error})},[m
+[31m- logout:function(){clearTimeout(tmr);return a.save(db).catch(function(){}).then(function(){return sb.auth.signOut()}).then(function(){window.cloud=null;S.sm='in';S.tab='dash';AUTH='sbauth';initDb(null);go()})}};[m
+[32m+[m[32m logout:function(){clearTimeout(tmr);return a.save(db).then(function(){return sb.auth.signOut()}).then(function(r){if(r.error)throw r.error;window.cloud=null;S.sm='in';S.tab='dash';AUTH='sbauth';initDb(null);go()})}};[m
+  return a}[m
+ function sbEnter(user){window.cloud=sbAdapter(user);window.dispatchEvent(new Event('authchange'))}[m
+ function sbBoot(){if(!sbCfg()){AUTH='lout';go();return}[m

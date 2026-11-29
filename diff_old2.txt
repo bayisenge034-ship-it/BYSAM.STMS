@@ -1,0 +1,2 @@
+﻿<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 12 Nov 2026, build 21 (Exams)</span></p>
+function adm(){setTimeout(admLoad,0);return'<div class="card"><h2>Administrator â€“ user approvals</h2><div id="ulist">Loadingâ€¦</div></div>'}
