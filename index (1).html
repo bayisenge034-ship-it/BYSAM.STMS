@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BYSAM.STMS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -59,15 +59,39 @@ a.bt{display:inline-block;background:var(--card);border:1px solid var(--bd);bord
 nav#nav{position:fixed;top:0;left:0;bottom:0;width:250px;max-width:80vw;margin:0;padding:calc(16px + env(safe-area-inset-top,0px)) 12px 16px;background:var(--card);border-right:1px solid var(--bd);flex-direction:column;flex-wrap:nowrap;overflow-y:auto;transform:translateX(-105%);transition:transform .2s;z-index:60;box-shadow:2px 0 12px rgba(0,0,0,.15)}
 nav#nav.open{transform:none}nav#nav button{text-align:left;width:100%;padding:11px 12px}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:55;display:none}#ov.open{display:block}
-</style></head><body><main>
+.zh{background:linear-gradient(135deg,#20603D 0%,#0f7f8f 60%,#00A1DE 100%);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(32,96,61,.25)}
+.zh h2{margin:0;font-size:22px;color:#fff}.zh p{margin:2px 0 12px;opacity:.9;font-size:13px}
+.zseg{display:flex;gap:4px;background:rgba(255,255,255,.18);padding:4px;border-radius:13px;margin-bottom:12px}
+.zseg button{flex:1;background:transparent;border:0;color:#fff;border-radius:10px;padding:8px 4px;font-weight:700;line-height:1.2}
+.zseg button small{display:block;font-weight:400;opacity:.85}.zseg button.on{background:#fff;color:#20603D}
+.zact{display:flex;gap:8px;flex-wrap:wrap}.zact button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:99px;padding:6px 14px;font-size:13px}
+.zk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.zk>div{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--kc);border-radius:14px;padding:10px 12px}
+.zk small{display:block;color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.zk b{font-size:26px;line-height:1.25}
+.zb{display:inline-block;min-width:26px;text-align:center;border-radius:8px;padding:2px 8px;font-weight:800;font-size:13px}
+.zg{display:flex;align-items:center;gap:10px;margin:8px 0}.zt{flex:1;background:var(--bd);border-radius:99px;height:12px;overflow:hidden}.zt i{display:block;height:100%;border-radius:99px}
+.zg span.n{min-width:70px;text-align:right;font-size:13px;color:var(--mu)}
+.zpf{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:8px 0 4px;background:var(--bd)}
+.zp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.zp>div{text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 6px;word-break:break-word}
+.zp b{display:block;font-size:13px;line-height:1.25}.zbig{font-size:22px;font-weight:800;margin:4px 0}
+.zr{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--bd);padding:7px 0;font-size:14px}
+.zc{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800}.zok{background:rgba(32,96,61,.16);color:var(--ac)}.zno{background:rgba(179,38,30,.16);color:var(--bad)}
+.zm{height:5px;border-radius:99px;background:var(--bd);margin-top:3px;min-width:56px}.zm i{display:block;height:100%;border-radius:99px}
+details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:8px}
+</style><style>/*hbfix*/#hb{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:44px;height:44px;background:#1f6b45!important;border:1px solid #0f3d27!important;border-radius:8px;cursor:pointer;padding:0}#hb i{display:block!important;width:24px;height:3px;background:#fff!important;border-radius:2px}</style><link rel="stylesheet" href="design.css"></head><body>
+<main>
 <div class="flag"></div>
 <div class="top"><button id="hb" onclick="menu()" aria-label="Open menu" style="display:none"><i></i><i></i><i></i></button><h1>BYSAM.STMS</h1></div>
-<div class="row mu" id="ub"></div><nav id="nav"></nav><div id="ov" onclick="closeMenu()"></div><div id="v"></div>
+<div class="row mu" id="ub"></div>
+<nav id="nav"></nav>
+<div id="ov" onclick="closeMenu()"></div>
+<div id="v"></div>
 <p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 4 Nov 2026, build 20</span></p>
 </main>
 <script>
 window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b3261e;color:#fff;padding:10px;border-radius:8px;font-size:13px;cursor:pointer';document.body.appendChild(b)}b.textContent='Error: '+(e.message||'unknown')+(e.lineno?' (line '+e.lineno+')':'')+'. Please send this message to the developer. Tap to hide.';b.onclick=function(){b.remove()}});
-var KEY='marksDB1',db=null,DL=null,S={mcat:'all',ct:'bar',tab:'prof',cls:'',sub:'',date:new Date().toISOString().slice(0,10),ctitle:'Certificate of Achievement',cline:'for outstanding performance in {subject}',cmin:80,cex:{},cp:''};
+var KEY='marksDB1',db=null,DL=null,S={am:'eu',mcat:'all',ct:'bar',tab:'prof',cls:'',sub:'',date:new Date().toISOString().slice(0,10),ctitle:'Certificate of Achievement',cline:'for outstanding performance in {subject}',cmin:80,cex:{},cp:''};
 function uid(){return Math.random().toString(36).slice(2,8)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function $(i){return document.getElementById(i)}
@@ -75,7 +99,7 @@ var REBS=[['Mathematics',6],['English',5],['Physics',4],['Chemistry',4],['Biolog
 function seed(){var s=REBS;
 return{classes:[],subjects:s.map(function(x){return{id:uid(),name:x[0],periods:x[1],eu:x[1]*10,et:x[1]*10}}),units:{},m:{},att:{}}}
 var AUTH='wait',tmr=null,ST='';
-function initDb(d){db=(d&&d.subjects)?d:seed();REBS.forEach(function(x){var b=x[0].toLowerCase().replace(/ \(elective\)/,'');if(!db.subjects.some(function(y){var n=y.name.toLowerCase();return n===x[0].toLowerCase()||n===b||(b.indexOf('biology')===0&&n.indexOf('biology')===0)})){db.subjects.push({id:uid(),name:x[0],periods:x[1],eu:x[1]*10,et:x[1]*10})}});if(!db.gr)db.gr=[['A',80],['B',70],['C',60],['D',50],['E',40]]}
+function initDb(d){db=(d&&d.subjects)?d:seed();REBS.forEach(function(x){var b=x[0].toLowerCase().replace(/ \(elective\)/,'');if(!db.subjects.some(function(y){var n=y.name.toLowerCase();return n===x[0].toLowerCase()||n===b||(b.indexOf('biology')===0&&n.indexOf('biology')===0)})){db.subjects.push({id:uid(),name:x[0],periods:x[1],eu:x[1]*10,et:x[1]*10})}});if(!db.gr||!db.nesa){db.gr=[['A',80],['B',75],['C',70],['D',65],['E',60],['S',50]];db.nesa=1}}
 initDb(null);
 function setStat(t){ST=t;var e=$('sv');if(e)e.textContent=t}
 function save(){if(window.cloud&&cloud.user){setStat('Saving…');clearTimeout(tmr);tmr=setTimeout(function(){cloud.save(db).then(function(){setStat('Saved to your account')}).catch(function(){setStat('Not saved – check your internet connection, then make a change again to retry')})},800)}else if(AUTH==='local'&&LU){try{localStorage.setItem(KEY+'|'+LU,JSON.stringify(db))}catch(e){}}}
@@ -97,7 +121,7 @@ function pick(){if(!C()&&db.classes.length)S.cls=db.classes[0].id;
 function menu(){var o=document.getElementById('nav').classList.toggle('open');document.getElementById('ov').classList.toggle('open',o)}
 function closeMenu(){document.getElementById('nav').classList.remove('open');document.getElementById('ov').classList.remove('open')}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()});
-function nav(){$('hb').style.display='flex';var t=[['dash','Dashboard'],['prof','Profile'],['setup','Setup'],['stu','Students'],['marks','Marks'],['att','Attendance'],['ntf','Notify'],['ana','Analysis'],['cert','Certificates'],['exm','Exams'],['rep','Reports'],['bak','Backup']];
+function nav(){$('hb').style.display='flex';var t=[['dash','Dashboard'],['prof','Profile'],['setup','Setup'],['stu','Students'],['marks','Marks'],['midt','Midterm'],['att','Attendance'],['ntf','Notify'],['ana','Analysis'],['mana','Midterm analysis'],['cert','Certificates'],['exm','Exams'],['dry','Class Diary'],['rep','Reports'],['bak','Backup']];
  if(window.cloud&&cloud.isAdmin){t.push(['cmb','Combined marks']);t.push(['adm','Admin'])}$('nav').innerHTML=t.map(function(x){return'<button class="'+(S.tab===x[0]?'on':'')+'" onclick="S.tab=\''+x[0]+'\';go()">'+x[1]+'</button>'}).join('')}
 function go(){closeMenu();
  if(/^#exam=/.test(location.hash)){return exStudent()}
@@ -106,11 +130,11 @@ function go(){closeMenu();
  if(AUTH==='sbreset'){$('nav').innerHTML='';$('hb').style.display='none';$('ub').innerHTML='';$('v').innerHTML=sbResetHTML();return}
  if(AUTH==='lout'){$('nav').innerHTML='';$('hb').style.display='none';$('ub').innerHTML='';$('v').innerHTML=sbKeyCard()+lAuthHTML();return}
  if(AUTH==='out'){$('nav').innerHTML='';$('hb').style.display='none';$('ub').innerHTML='';$('v').innerHTML='<div class="card"><h2>Sign in</h2><p>Sign in with your Gmail account to open your own classes, marks and attendance from any phone or computer.</p><button class="pri" onclick="cloud.login().catch(function(e){alert(\'Sign-in failed: \'+e.message)})">Sign in with Google</button></div>';return}
- if(AUTH==='pending'||AUTH==='blocked'){$('nav').innerHTML='';$('hb').style.display='none';$('ub').innerHTML='';$('v').innerHTML='<div class="card"><h2>'+(AUTH==='pending'?'Waiting for approval':'Access not allowed')+'</h2><p>'+(AUTH==='pending'?'Your account ('+esc(cloud.user.email||'')+') is registered. The administrator must approve it before you can use the system. Please try again later.':'Your account is not approved. Please contact the administrator.')+'</p><button class="pri" onclick="window.dispatchEvent(new Event(\'authchange\'))">Check again</button> <button onclick="cloud.logout()">Sign out</button></div>';return}
- $('ub').innerHTML=AUTH==='in'?esc(cloud.user.email||'')+(cloud.isAdmin?' <b>(Admin)</b>':'')+' <button onclick="cloud.logout()">Sign out</button> <span id="sv">'+esc(ST)+'</span>':(LU?'Signed in as <b>'+esc(LU)+'</b> <button onclick="lOut()">Sign out</button> <span class="mu">Data is saved in this browser only – use the Backup tab.</span>':'<b class="bad">Not connected – data is saved in this browser only.</b> '+esc(window.cloudWhy||''));
+ if(AUTH==='pending'||AUTH==='blocked'){$('nav').innerHTML='';$('hb').style.display='none';$('ub').innerHTML='';$('v').innerHTML='<div class="card"><h2>'+(AUTH==='pending'?'Waiting for approval':'Access not allowed')+'</h2><p>'+(AUTH==='pending'?'Your account ('+esc(cloud.user.email||'')+') is registered. The administrator must approve it before you can use the system. Please try again later.':'Your account is not approved. Please contact the administrator.')+'</p><button class="pri" onclick="window.dispatchEvent(new Event(\'authchange\'))">Check again</button> <button onclick="cloud.logout().catch(function(e){alert(\'Sign-out failed: \'+e.message)})">Sign out</button></div>';return}
+ $('ub').innerHTML=AUTH==='in'?esc(cloud.user.email||'')+(cloud.isAdmin?' <b>(Admin)</b>':'')+' <button onclick="cloud.logout().catch(function(e){alert(\'Sign-out failed: \'+e.message)})">Sign out</button> <span id="sv">'+esc(ST)+'</span>':(LU?'Signed in as <b>'+esc(LU)+'</b> <button onclick="lOut()">Sign out</button> <span class="mu">Data is saved in this browser only – use the Backup tab.</span>':'<b class="bad">Not connected – data is saved in this browser only.</b> '+esc(window.cloudWhy||''));
  if(!db.profile)S.tab='prof';
  if(db.profile&&db.subjects.some(function(x){return x.id===db.profile.sub}))S.sub=db.profile.sub;else if(!SB())S.sub=db.subjects[0]?db.subjects[0].id:'';
- nav();$('v').innerHTML=({dash:dash,adm:adm,cmb:cmb,ntf:notify,prof:function(){return prof()+accCard()},setup:setup,stu:stu,marks:marks,att:att,ana:ana,cert:cert,rep:repTab,bak:bak,exm:exm})[S.tab]();if(S.tab==='exm')exmLoad();if(S.tab==='ana')drawCharts();if(S.tab==='dash')drawDash()}
+ nav();$('v').innerHTML=({dash:dash,adm:adm,cmb:cmb,midt:midTab,mana:maTab,ntf:notify,prof:function(){return prof()+accCard()},setup:function(){return setup()+clsCard()},stu:stu,marks:marks,att:att,ana:ana,cert:cert,rep:repTab,bak:bak,exm:exm,dry:dry})[S.tab]();if(S.tab==='exm')exmLoad();if(S.tab==='ana')drawCharts();if(S.tab==='dash')drawDash()}
 /* PROFILE */
 function prof(){var p=db.profile||{};
  return'<div class="card"><h2>'+(db.profile?'Teacher profile':'Register as a teacher')+'</h2><div class="row"><input id="pn" placeholder="Your full name" value="'+esc(p.name||S.pn||'')+'"><input id="ps" placeholder="School name" value="'+esc(p.school||'')+'"></div><div class="row"><label class="mu">Academic year <input id="py" style="width:130px" placeholder="2026-2027" value="'+esc(p.year||(new Date().getFullYear()+'-'+(new Date().getFullYear()+1)))+'"></label><select id="pt">'+['Term 1','Term 2','Term 3'].map(function(t){return'<option'+(p.term===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select><select id="psub">'+opts(db.subjects,p.sub||S.sub)+'</select></div><p class="mu">Choose the subject you teach. You can add other subjects in Setup.</p><button class="pri" onclick="saveProf()">Save &amp; continue</button></div>'}
@@ -153,18 +177,18 @@ function imp(inp){var f=inp.files[0];if(!f)return;var pd=/\.pdf$/i.test(f.name),
  rd.readAsArrayBuffer(f)}
 /* CALC */
 function mk(sid,u){return S.cls+'|'+S.sub+'|'+sid+'|'+u}
-var CATS=[['QZ','Quiz'],['FA','Formative assessment'],['GP','Group presentation'],['HW','Homework'],['EU','End unit assessment']],SHORT={QZ:'Quiz',FA:'Formative',GP:'Presentation',HW:'Homework',EU:'End unit'};
+var CATS=[['QZ','Quiz'],['FA','Formative assessment'],['GP','Group presentation'],['HW','Homework'],['EU','End unit assessment'],['MT','Midterm']],SHORT={QZ:'Quiz',FA:'Formative',GP:'Presentation',HW:'Homework',EU:'End unit',MT:'Midterm'};
 function catName(id){return CATS.find(function(k){return k[0]===(id||'EU')})[1]}
-function cw(id){return db.cw&&db.cw[id]!==undefined?db.cw[id]:20}
+function cw(id){return db.cw&&db.cw[id]!==undefined?db.cw[id]:(id==='MT'?0:20)}
 function calc(cls,sb,sid){var us=db.units[cls+'|'+sb.id]||[],cp={},num=0,den=0;
  CATS.forEach(function(k){var t=0,n=0;us.forEach(function(u){if((u.cat||'EU')!==k[0])return;var v=db.m[cls+'|'+sb.id+'|'+sid+'|'+u.id];if(v!==undefined&&v!==''){t+=v/u.max;n++}});
   if(n){cp[k[0]]=t/n*100;num+=cw(k[0])*t/n;den+=cw(k[0])}});
- var avg=den?num/den*sb.eu:null,et=db.m[cls+'|'+sb.id+'|'+sid+'|ET'];et=(et===undefined||et==='')?null:et;
+ var avg=den?num/den*sb.eu:null;if(db.meth==='sum'){var sv=0,sm=0;us.forEach(function(u){var v=db.m[cls+'|'+sb.id+'|'+sid+'|'+u.id];if(v!==undefined&&v!==''){sv+=v;sm+=u.max}});avg=sm?sv/sm*sb.eu:null}var et=db.m[cls+'|'+sb.id+'|'+sid+'|ET'];et=(et===undefined||et==='')?null:et;var er=db.m[cls+'|'+sb.id+'|'+sid+'|ETR'];if(er!==undefined&&er!==''){et=Math.round(er/100*sb.et*100)/100}
  return{avg:avg,et:et,cp:cp,t:(avg===null&&et===null)?null:(avg||0)+(et||0)}}
 function f(x){return x===null?'–':(Math.round(x*10)/10)}
 function rd(x){return x===null?'':Math.round(x*10)/10}
 function gr(p){if(p===null)return'–';for(var i=0;i<db.gr.length;i++)if(p>=db.gr[i][1])return db.gr[i][0];return'F'}
-function stats(c,s){var max=s.eu+s.et,rs=c.students.map(function(st){var r=calc(c.id,s,st.id),p=r.t===null?null:r.t/max*100;return{st:st,r:r,p:p,g:gr(p)}});
+function amLbl(){return S.am==='et'?'End Term':S.am==='all'?'Combined':'End Unit'}function stats(c,s,m){var max=m==='eu'?s.eu:m==='et'?s.et:s.eu+s.et,rs=c.students.map(function(st){var r=calc(c.id,s,st.id);if(m==='eu')r=Object.assign({},r,{t:r.avg});else if(m==='et')r=Object.assign({},r,{t:r.et});var p=r.t===null?null:Math.round(r.t/max*1e3)/10;return{st:st,r:r,p:p,g:gr(p)}});
  var sc=rs.filter(function(x){return x.p!==null}).sort(function(a,b){return b.p-a.p});sc.forEach(function(x,i){x.pos=i+1});return{rs:rs,sc:sc,max:max}}
 /* MARKS */
 function marks(){var c=C(),s=SB();if(!c||!s)return'<div class="card">Add a class in Setup first.</div>';
@@ -172,20 +196,21 @@ function marks(){var c=C(),s=SB();if(!c||!s)return'<div class="card">Add a class
  CATS.forEach(function(k){tw+=cw(k[0])});
  var used=CATS.filter(function(k){return us.some(function(u){return(u.cat||'EU')===k[0]})});
  var shown=us.filter(function(u){return mc==='all'||(u.cat||'EU')===mc});
- var h=pick()+'<div class="card"><h2>'+esc(s.name)+' – '+s.periods+' periods/week, '+max+' marks</h2><p class="mu">Record every type of assessment below. Together they make the <b>End Unit</b> mark (/'+s.eu+'): each type is averaged, then the types are combined using the weights. Add the End Term mark (/'+s.et+') for the total. Types with no records are ignored.</p>';
- h+='<div class="row"><span class="mu">Weights:</span>'+CATS.map(function(k){return'<label class="mu">'+k[1]+' <input type="number" min="0" style="width:60px" value="'+cw(k[0])+'" onchange="setW(\''+k[0]+'\',this.value)">%</label>'}).join(' ')+'<span class="mu">(total '+tw+'%)</span></div>';
+ var h=pick()+'<div class="card"><h2>'+esc(s.name)+' – '+s.periods+' periods/week, '+max+' marks</h2><p class="mu">Record every type of assessment below. Together they make the <b>End Unit</b> mark (/'+s.eu+'): each type is averaged, then the types are combined using the weights. Write the End Term mark out of 100: it is changed to /'+s.et+' automatically for the total. Types with no records are ignored.</p>';
+ h+='<div class="row"><span class="mu">Weights:</span>'+CATS.map(function(k){return'<label class="mu">'+k[1]+' <input type="number" min="0" style="width:60px" value="'+cw(k[0])+'" onchange="setW(\''+k[0]+'\',this.value)">%</label>'}).join(' ')+'<span class="mu">(total '+tw+'%)</span><label class="mu">Method <select onchange="db.meth=this.value;save();go()"><option value="type"'+(db.meth==='sum'?'':' selected')+'>By type (weights)</option><option value="sum"'+(db.meth==='sum'?' selected':'')+'>Total marks</option></select></label></div>';
  h+='<div class="row">'+CATS.map(function(k){return'<button class="pri" onclick="addUnit(\''+k[0]+'\')">+ '+k[1]+'</button>'}).join(' ')+'</div>';
  h+='<div class="row"><span class="mu">Show columns:</span><button class="'+(mc==='all'?'on':'')+'" onclick="S.mcat=\'all\';go()">All</button>'+CATS.map(function(k){return'<button class="'+(mc===k[0]?'on':'')+'" onclick="S.mcat=\''+k[0]+'\';go()">'+SHORT[k[0]]+'</button>'}).join(' ')+'</div>';
  h+='<div class="row"><label class="mu">Export: <select id="mx"><option value="all">Full marks list (with End Unit, End Term, total)</option>'+used.map(function(k){return'<option value="'+k[0]+'">'+k[1]+' only (marks as recorded)</option>'}).join('')+'</select></label><button onclick="marksPdf($(\'mx\').value)">Export marks list (PDF)</button></div>';
+ h+=etCard(c,s);
  h+='<div class="sc"><table><tr><th class="stk">Student</th>';
  shown.forEach(function(u){h+='<th><span class="mu">'+esc(catName(u.cat))+'</span><br><input style="width:90px" value="'+esc(u.name)+'" onchange="unitF(\''+u.id+'\',\'name\',this.value)"><br>out of <input type="number" style="width:55px" value="'+u.max+'" onchange="unitF(\''+u.id+'\',\'max\',this.value)"><button class="x" onclick="delUnit(\''+u.id+'\')">&times;</button>'+(u.cat==='GP'?grpCtl(c,u):'')+'</th>'});
  used.forEach(function(k){h+='<th>'+SHORT[k[0]]+' avg %</th>'});
- h+='<th>End Unit /'+s.eu+'</th><th>End Term /'+s.et+'</th><th>Total /'+max+'</th><th>%</th><th>Grade</th></tr>';
+ h+='<th>End Unit /'+s.eu+'</th><th>End Term /100</th><th>End Term /'+s.et+'</th><th>Total /'+max+'</th><th>%</th><th>Grade</th></tr>';
  c.students.forEach(function(st,i){h+='<tr><td class="stk">'+(i+1)+'. '+esc(st.name)+(st.group?' <span class="mu">('+esc(st.group)+')</span>':'')+'</td>';
   shown.forEach(function(u){var v=db.m[mk(st.id,u.id)];h+='<td><input type="number" step="any" min="0" max="'+u.max+'" value="'+(v===undefined?'':v)+'" onchange="setM(\''+st.id+'\',\''+u.id+'\',this,'+u.max+')"></td>'});
   var r=calc(c.id,s,st.id),p=r.t===null?null:r.t/max*100;
   used.forEach(function(k){h+='<td id="k'+k[0]+st.id+'">'+(r.cp[k[0]]===undefined?'–':Math.round(r.cp[k[0]])+'%')+'</td>'});
-  h+='<td class="b" id="a'+st.id+'">'+f(r.avg)+'</td><td><input type="number" step="any" min="0" max="'+s.et+'" value="'+(r.et===null?'':r.et)+'" onchange="setM(\''+st.id+'\',\'ET\',this,'+s.et+')"></td><td class="b" id="t'+st.id+'">'+f(r.t)+'</td><td id="p'+st.id+'">'+(p===null?'–':Math.round(p)+'%')+'</td><td class="b" id="g'+st.id+'">'+gr(p)+'</td></tr>'});
+  h+='<td class="b" id="a'+st.id+'">'+f(r.avg)+'</td><td><input data-et="'+st.id+'" type="number" step="any" min="0" max="100" value="'+etRaw(st.id,s,r)+'" onchange="setET(\''+st.id+'\',this)"></td><td class="b" id="e'+st.id+'">'+f(r.et)+'</td><td class="b" id="t'+st.id+'">'+f(r.t)+'</td><td id="p'+st.id+'">'+(p===null?'–':Math.round(p)+'%')+'</td><td class="b" id="g'+st.id+'">'+gr(p)+'</td></tr>'});
  return h+'</table></div></div>'}
 function setGrp(id,v){var st=C().students.find(function(x){return x.id===id});st.group=v.trim();save()}
 function autoGrp(){var n=+$('gn').value;if(!(n>=1))return;C().students.forEach(function(s,i){s.group='Group '+(Math.floor(i/n)+1)});save();go()}
@@ -200,6 +225,17 @@ function addUnit(cat){var s=SB(),k=S.cls+'|'+S.sub;db.units[k]=db.units[k]||[];v
  db.units[k].push({id:uid(),cat:cat,name:SHORT[cat]+' '+n,max:cat==='EU'?s.eu:10});S.mcat=cat;save();go()}
 function unitF(id,k,v){var u=db.units[S.cls+'|'+S.sub].find(function(x){return x.id===id});u[k]=k==='max'?Math.max(1,+v||1):v;save();go()}
 function delUnit(id){if(!confirm('Delete this assessment and its marks?'))return;var k=S.cls+'|'+S.sub;db.units[k]=db.units[k].filter(function(u){return u.id!==id});save();go()}
+function etRaw(sid,s,r){var v=db.m[mk(sid,'ETR')];if(v!==undefined&&v!=='')return v;return(r.et===null||!s.et)?'':Math.round(r.et/s.et*1000)/10}
+function setET(sid,el){var v=el.value;if(v!==''){v=+v;if(v<0||v>100){alert('Mark must be between 0 and 100');el.value='';v=''}}
+ if(v===''){delete db.m[mk(sid,'ETR')];delete db.m[mk(sid,'ET')]}else{db.m[mk(sid,'ETR')]=v;delete db.m[mk(sid,'ET')]}
+ save();var s=SB(),r=calc(S.cls,s,sid),max=s.eu+s.et,p=r.t===null?null:r.t/max*100;
+ Array.prototype.forEach.call(document.querySelectorAll('input[data-et="'+sid+'"]'),function(i){if(i!==el)i.value=el.value});
+ var set=function(id,t){var e=$(id+sid);if(e)e.textContent=t};
+ set('e',f(r.et));set('x',f(r.et));set('y',f(r.t));set('a',f(r.avg));set('t',f(r.t));set('p',p===null?'–':Math.round(p)+'%');set('g',gr(p))}
+function etKey(ev,el){if(ev.key!=='Enter')return;ev.preventDefault();el.blur();var a=Array.prototype.slice.call(document.querySelectorAll('input.etin')),i=a.indexOf(el);if(a[i+1])a[i+1].focus()}
+function etCard(c,s){var h='<div class="card" style="border-color:var(--ac)"><h2>End Term – write the mark out of 100</h2><p class="mu">Write each student\u2019s End Term mark as it was marked (out of 100). It is changed to /'+s.et+' here only. Press Enter to go to the next student.</p><div class="sc"><table><tr><th>No</th><th>Student</th><th>End Term /100</th><th>End Term /'+s.et+'</th><th>Total /'+(s.eu+s.et)+'</th></tr>';
+ c.students.forEach(function(st,i){var r=calc(c.id,s,st.id);h+='<tr><td>'+(i+1)+'</td><td>'+esc(st.name)+'</td><td><input class="etin" data-et="'+st.id+'" type="number" step="any" min="0" max="100" value="'+etRaw(st.id,s,r)+'" onchange="setET(\''+st.id+'\',this)" onkeydown="etKey(event,this)"></td><td class="b" id="x'+st.id+'">'+f(r.et)+'</td><td class="b" id="y'+st.id+'">'+f(r.t)+'</td></tr>'});
+ return h+'</table></div></div>'}
 function setM(sid,u,el,mx){var v=el.value;if(v!==''){v=+v;if(v<0||v>mx){alert('Mark must be between 0 and '+mx);el.value='';v=''}}
  if(v==='')delete db.m[mk(sid,u)];else db.m[mk(sid,u)]=v;save();
  var s=SB(),r=calc(S.cls,s,sid),max=s.eu+s.et,p=r.t===null?null:r.t/max*100;
@@ -353,16 +389,16 @@ function sbClient(){if(!SBC)SBC=window.supabase.createClient(SBURL,SBKEY,{auth:{
 function sbBase(){return location.origin+location.pathname}
 function sbAdapter(user){var sb=sbClient();var a={sb:1,user:{uid:user.id,email:user.email},isAdmin:false,
  login:function(){return Promise.resolve()},
- me:function(){return sb.rpc('is_admin').then(function(r){a.isAdmin=!!(r&&r.data===true);if(a.isAdmin)return 'approved';
+ me:function(){return sb.rpc('is_admin').then(function(r){if(r.error)throw r.error;a.isAdmin=r.data===true;if(a.isAdmin)return 'approved';
   return sb.from('user_profiles').select('status').eq('user_id',user.id).maybeSingle().then(function(q){if(q.error)throw q.error;
    if(q.data)return q.data.status;
-   return sb.from('user_profiles').insert({user_id:user.id,email:user.email,name:(user.user_metadata&&user.user_metadata.full_name)||'',status:'pending'}).then(function(){return 'pending'})})})},
+   return sb.from('user_profiles').insert({user_id:user.id,email:user.email,name:(user.user_metadata&&user.user_metadata.full_name)||'',status:'pending'}).then(function(i){if(i.error)throw i.error;return 'pending'})})})},
  users:function(){return sb.from('user_profiles').select('user_id,email,name,status,created_at').then(function(r){if(r.error)throw r.error;return r.data.map(function(x){return{uid:x.user_id,email:x.email,name:x.name,status:x.status,created:x.created_at?new Date(x.created_at).getTime():0}})})},
  setStatus:function(uid,st){return sb.from('user_profiles').update({status:st}).eq('user_id',uid).then(function(r){if(r.error)throw r.error})},
  loadFor:function(uid){return sb.from('bysam_data').select('app_data').eq('user_id',uid).maybeSingle().then(function(r){if(r.error)throw r.error;return r.data?r.data.app_data:null})},
  load:function(){return sb.from('bysam_data').select('app_data').eq('user_id',user.id).maybeSingle().then(function(r){if(r.error)throw r.error;return r.data?r.data.app_data:null})},
  save:function(d){return sb.from('bysam_data').upsert({user_id:user.id,app_data:d,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(function(r){if(r.error)throw r.error})},
- logout:function(){clearTimeout(tmr);return a.save(db).catch(function(){}).then(function(){return sb.auth.signOut()}).then(function(){window.cloud=null;S.sm='in';S.tab='dash';AUTH='sbauth';initDb(null);go()})}};
+ logout:function(){clearTimeout(tmr);return a.save(db).then(function(){return sb.auth.signOut()}).then(function(r){if(r.error)throw r.error;window.cloud=null;S.sm='in';S.tab='dash';AUTH='sbauth';initDb(null);go()})}};
  return a}
 
 /* SUMMATIVE EXAMS: upload exam (opens at a set time) + marking scheme (released after the exam) */
@@ -522,17 +558,17 @@ function lNewCode(){var A=lacct(),a=A[LU],o=$('ac_o').value;if(!a)return;if(!o){
 function perfPdf(){if(!pdfOK())return;var s=SB(),P=db.profile,d=new jspdf.jsPDF({unit:'mm',format:'a4'}),M={left:14,right:14},first=true,ov=[],avg=function(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null};
  var T=function(o){d.autoTable(Object.assign({startY:d.lastAutoTable.finalY+5,margin:M,theme:'grid',styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:[32,96,61]}},o))};
  var L=db.gr.map(function(g){return g[0]}).concat('F');
- db.classes.forEach(function(c){var t=stats(c,s),n=t.sc.length;if(!n)return;if(!first)d.addPage();first=false;
+ db.classes.forEach(function(c){var t=stats(c,s,S.am),n=t.sc.length;if(!n)return;if(!first)d.addPage();first=false;
   var mean=avg(t.sc.map(function(x){return x.p})),pass=t.sc.filter(function(x){return x.p>=50}).length,ar=[],low=[];
   c.students.forEach(function(st){var a=attStat(c.id,st.id);if(a.r!==null){ar.push(a.r);if(a.r<80)low.push(st.name+' ('+a.r+'%)')}});
   var att=avg(ar),weak=t.sc.filter(function(x){return x.p<50}),top=t.sc.slice(0,5);
   ov.push([c.name,c.students.length,n,Math.round(mean)+'%',Math.round(pass/n*100)+'%',Math.round(t.sc[0].p)+'%',Math.round(t.sc[n-1].p)+'%',att===null?'–':Math.round(att)+'%']);
-  pdfHead(d,210,'CLASS PERFORMANCE REPORT – '+c.name);
+  pdfHead(d,210,'CLASS PERFORMANCE REPORT ('+amLbl().toUpperCase()+') – '+c.name);
   d.autoTable({startY:30,margin:M,theme:'plain',styles:{fontSize:10,cellPadding:1.2},columnStyles:{0:{fontStyle:'bold',cellWidth:32},2:{fontStyle:'bold',cellWidth:32}},body:[['Subject',s.name,'Term',P.term+', '+P.year],['Teacher',P.name,'Total marks',String(t.max)]]});
   T({head:[['Students','Scored','Class mean','Pass rate (50%+)','Highest','Lowest','Attendance']],styles:{fontSize:10,cellPadding:2.5,halign:'center'},body:[[c.students.length,n+' of '+c.students.length,Math.round(mean)+'%',Math.round(pass/n*100)+'%',Math.round(t.sc[0].p)+'%',Math.round(t.sc[n-1].p)+'%',att===null?'–':Math.round(att)+'%']]});
   T({head:[['Grade','Students','Share','Remark']],body:L.map(function(g){var k=t.sc.filter(function(x){return x.g===g}).length;return[g,k,Math.round(k/n*100)+'%',REM[g]||'Needs support']}),columnStyles:{0:{fontStyle:'bold'}}});
   var cr=CATS.map(function(k){var v=t.sc.map(function(x){return x.r.cp[k[0]]}).filter(function(z){return z!==undefined});return v.length?[k[1],v.length,Math.round(avg(v))+'%']:null}).filter(Boolean);
-  if(cr.length)T({head:[['Assessment type','Students','Class average']],body:cr});
+  if(cr.length&&S.am!=='et')T({head:[['Assessment type','Students','Class average']],body:cr});
   T({head:[['Pos','Top performers','Total','%','Grade']],body:top.map(function(x){return[x.pos,x.st.name,f(x.r.t)+' / '+t.max,Math.round(x.p)+'%',x.g]})});
   if(weak.length)T({headStyles:{fillColor:[179,38,30]},head:[['Pos','Students needing support (below 50%)','Total','%','Grade']],body:weak.map(function(x){return[x.pos,x.st.name,f(x.r.t)+' / '+t.max,Math.round(x.p)+'%',x.g]})});
   var nom=t.rs.filter(function(x){return x.p===null}).map(function(x){return x.st.name});
@@ -546,8 +582,8 @@ function perfPdf(){if(!pdfOK())return;var s=SB(),P=db.profile,d=new jspdf.jsPDF(
   d.setFont('helvetica','normal');d.setFontSize(9.5);d.setTextColor(30,30,30);d.text(lines,14,y);
   d.setFontSize(7.5);d.setTextColor(100,100,100);d.text('Grading: '+gradeKey(),14,Math.min(y+lines.length*4.6+6,288))});
  if(!ov.length){alert('Record some marks first, then the performance report can be made.');return}
- if(ov.length>1){d.addPage();pdfHead(d,210,'ALL CLASSES SUMMARY – '+s.name);d.autoTable({startY:30,margin:M,theme:'grid',styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:[32,96,61]},head:[['Class','Students','Scored','Mean','Pass rate','Highest','Lowest','Attendance']],body:ov})}
- DL.save({filename:'Performance_report_'+s.name.replace(/\W+/g,'_')+'_'+P.term.replace(' ','')+'.pdf',data:d.output('arraybuffer')}).catch(function(){})}
+ if(ov.length>1){d.addPage();pdfHead(d,210,'ALL CLASSES SUMMARY ('+amLbl().toUpperCase()+') – '+s.name);d.autoTable({startY:30,margin:M,theme:'grid',styles:{fontSize:9,cellPadding:2},headStyles:{fillColor:[32,96,61]},head:[['Class','Students','Scored','Mean','Pass rate','Highest','Lowest','Attendance']],body:ov})}
+ DL.save({filename:'Performance_report_'+(S.am==='et'?'EndTerm':S.am==='all'?'Combined':'EndUnit')+'_'+s.name.replace(/\W+/g,'_')+'_'+P.term.replace(' ','')+'.pdf',data:d.output('arraybuffer')}).catch(function(){})}
 /* BACKUP & RESTORE */
 var BK=null,BKUNDO=null;
 function bakObj(){return{app:'BYSAM.STMS',v:1,saved:new Date().toISOString(),data:db}}
@@ -624,7 +660,7 @@ function dash(){var P=db.profile,s=SB();
  '<div class="card"><h2>Classes</h2><div class="sc"><table><tr><th>Class</th><th>Level</th><th>Students</th><th>Average</th><th>Pass rate</th><th>Attendance</th><th>Identities</th><th></th></tr>'+
  rows.map(function(r){return'<tr><td>'+esc(r.c.name)+'</td><td>'+lvl(r.c)+'</td><td>'+r.n+'</td><td>'+(r.m===null?'–':Math.round(r.m)+'%')+'</td><td>'+(r.pr===null?'–':r.pr+'%')+'</td><td>'+(r.ar===null?'–':r.ar+'%')+'</td><td>'+r.idn+'/'+r.n+'</td><td><button onclick="S.cls=\''+r.c.id+'\';S.tab=\'marks\';go()">Open marks</button></td></tr>'}).join('')+'</table></div></div>'}
 function drawDash(){CH.forEach(function(c){c.destroy()});CH=[];if(!window.Chart)return;Chart.defaults.color=getComputedStyle(document.body).color;
- var y={scales:{y:{beginAtZero:true,max:100}}},col=['#20603D','#4cc38a','#00A1DE','#FAD201','#f0933a','#b3261e'];
+ var y={scales:{y:{beginAtZero:true,max:100}}},col=['#20603D','#4cc38a','#00A1DE','#FAD201','#f0933a','#d97706','#b3261e'];
  mkChart('d1','bar',DASH.labels,DASH.means,'#00A1DE',y);
  mkChart('d2','doughnut',DASH.L.map(function(l){return'Grade '+l}),DASH.gc,col,{plugins:{legend:{display:true}}});
  mkChart('d3','bar',DASH.labels,DASH.att,'#20603D',y)}
@@ -686,7 +722,39 @@ function ntfXlsx(){if(!DL||!window.XLSX){alert('Download is not available here.'
  NL.forEach(function(x){var ct=contactOf(x.st);rows.push([x.st.name,c.name,ct.who,ct.phone,ct.email,x.msg])});
  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Notifications');
  DL.save({filename:'Notify_'+c.name.replace(/\W+/g,'_')+'.xlsx',data:XLSX.write(wb,{bookType:'xlsx',type:'array'})}).catch(function(){})}
-function adm(){setTimeout(admLoad,0);return'<div class="card"><h2>Administrator – user approvals</h2><div id="ulist">Loading…</div></div>'}
+/* CLASS DIARY */
+function dryToday(){var d=new Date(),z=d.getTimezoneOffset()*60000;return new Date(d-z).toISOString().slice(0,10)}
+function dryAtt(cid,sid,date){var p=0,l=0,a=0,f=false;Object.keys(db.att||{}).forEach(function(k){var q=k.split('|');if(q[0]!==cid||q[1]!==date||q[2]!==sid)return;f=true;var o=db.att[k];Object.keys(o).forEach(function(s){var v=o[s];if(v==='P')p++;else if(v==='L')l++;else if(v==='A')a++})});return{p:p,l:l,a:a,f:f}}
+function dry(){
+ var c=C(),s=SB();
+ if(!c||!s)return'<div class="card">Add a class in Setup first.</div>';
+ if(!S.dd)S.dd=dryToday();
+ db.diary=db.diary||{};
+ var k0=c.id+'|'+s.id+'|'+S.dd,e=db.diary[k0]||{},at=dryAtt(c.id,s.id,S.dd);
+ var h=pick()+'<div class="card"><h2>Class diary</h2>';
+ h+='<div class="row"><label class="mu">Date<br><input type="date" value="'+esc(S.dd)+'" onchange="S.dd=this.value;go()"></label></div>';
+ h+='<p class="mu">'+(at.f?'Attendance on this date: <b>Present '+at.p+'</b>, Late '+at.l+', Absent '+at.a+' (class of '+c.students.length+')':'No attendance found for this date. Take it in the Attendance tab first.')+'</p>';
+ function ta(id,lab,v){return'<label class="mu">'+lab+'<br><textarea id="'+id+'" rows="3" style="width:100%">'+esc(v||'')+'</textarea></label>'}
+ h+='<div class="row"><input id="dt" placeholder="Topic taught" style="min-width:260px" value="'+esc(e.topic||'')+'"></div>';
+ h+=ta('dob','Objectives',e.obj)+ta('dac','Activities done',e.act)+ta('dre','Resources used',e.res)+ta('das','Assessment / homework',e.ass)+ta('dch','Challenges / remarks',e.chl)+ta('dnx','Next lesson',e.nxt);
+ h+='<div class="row"><button class="pri" onclick="drySave()">Save diary</button></div></div>';
+ var pre=c.id+'|'+s.id+'|',ks=Object.keys(db.diary).filter(function(k){return k.indexOf(pre)===0}).sort().reverse();
+ h+='<div class="card"><h2>Saved entries</h2>'+(ks.length?'':'<p class="mu">None yet.</p>');
+ ks.forEach(function(k){var d=k.split('|')[2];h+='<div class="row"><b>'+esc(d)+'</b><span class="mu">'+esc(db.diary[k].topic||'')+'</span><button onclick="S.dd=\''+d+'\';go()">Open</button><button onclick="dryPdf(\''+k+'\')">PDF</button><button onclick="dryDel(\''+k+'\')">Delete</button></div>'});
+ return h+'</div>'}
+function drySave(){var c=C(),s=SB();if(!c||!s)return;db.diary=db.diary||{};var v=function(i){return $(i).value.trim()};db.diary[c.id+'|'+s.id+'|'+S.dd]={topic:v('dt'),obj:v('dob'),act:v('dac'),res:v('dre'),ass:v('das'),chl:v('dch'),nxt:v('dnx'),at:dryAtt(c.id,s.id,S.dd),saved:new Date().toISOString()};save();go()}
+function dryDel(k){if(!confirm('Delete this diary entry?'))return;delete db.diary[k];save();go()}
+function dryPdf(k){var e=db.diary[k];if(!e)return;var p=k.split('|'),c=db.classes.find(function(x){return x.id===p[0]}),s=db.subjects.find(function(x){return x.id===p[1]});
+ if(!window.jspdf){alert('PDF library not loaded. Check your internet connection.');return}
+ var d=new window.jspdf.jsPDF(),y=15;
+ function ln(t,b){d.setFont('helvetica',b?'bold':'normal');d.setFontSize(b?12:10);d.splitTextToSize(String(t||'-'),180).forEach(function(r){if(y>280){d.addPage();y=15}d.text(r,15,y);y+=6})}
+ ln('CLASS DIARY',true);
+ ln('Teacher: '+((db.profile&&db.profile.name)||'')+'   School: '+((db.profile&&db.profile.school)||''));
+ ln('Date: '+p[2]+'   Class: '+(c?c.name:'')+'   Subject: '+(s?s.name:''));
+ if(e.at&&e.at.f)ln('Attendance: Present '+e.at.p+', Late '+e.at.l+', Absent '+e.at.a);
+ y+=2;
+ [['Topic',e.topic],['Objectives',e.obj],['Activities',e.act],['Resources',e.res],['Assessment / homework',e.ass],['Challenges / remarks',e.chl],['Next lesson',e.nxt]].forEach(function(r){ln(r[0],true);ln(r[1]);y+=2});
+ d.save('class-diary-'+p[2]+'.pdf')}function adm(){setTimeout(admLoad,0);return'<div class="card"><h2>Public website</h2><p class="mu">Manage sponsored advertisements, AdSense settings and public-site analytics (aggregated counts only).</p><a href="admin-ads.html" target="_blank" rel="noopener"><button type="button" class="pri">Open advertising &amp; analytics</button></a></div><div class="card"><h2>Administrator – user approvals</h2><div id="ulist">Loading…</div></div>'}
 function admLoad(){if(!window.cloud||!cloud.isAdmin||!$('ulist'))return;
  cloud.users().then(function(u){var cnt=function(s){return u.filter(function(x){return x.status===s}).length};
   u.sort(function(a,b){return(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||(b.created||0)-(a.created||0)});
@@ -707,6 +775,108 @@ function setUser(uid,s){cloud.setStatus(uid,s).then(admLoad).catch(function(e){a
 /* COMBINED MARKS (Admin): joins every approved teacher's marks by class name + student name */
 var CMB={list:null,src:'all',cls:'',data:null};
 function nrm(x){return String(x||'').toUpperCase().replace(/[^A-Z0-9]+/g,'')}
+var MID={cls:'',data:null};
+function midUnit(c,s){var k=c.id+'|'+s.id;db.units[k]=db.units[k]||[];var u=db.units[k].find(function(x){return x.cat==='MT'});if(!u){u={id:uid(),cat:'MT',name:'Midterm',max:100};db.units[k].push(u)}return u}
+function midSet(sid,val){var c=C(),s=SB(),u=midUnit(c,s),key=c.id+'|'+s.id+'|'+sid+'|'+u.id;
+ if(val===''){delete db.m[key]}else{var v=parseFloat(val);if(isNaN(v))return;db.m[key]=Math.max(0,Math.min(u.max,v))}save();go()}
+function midMax(val){var c=C(),s=SB(),u=midUnit(c,s),v=parseFloat(val);if(!(v>0))return;u.max=v;save();go()}
+function midEntry(){var c=C(),s=SB();if(!c||!s)return'<div class="card">Add a class in Setup first.</div>';
+ var u=midUnit(c,s);
+ var h=pick()+'<div class="card"><h2>Midterm – '+esc(s.name)+', '+esc(c.name)+'</h2><div class="row"><label class="mu">Out of <input type="number" min="1" style="width:70px" value="'+u.max+'" onchange="midMax(this.value)"></label></div>';
+ h+='<div class="sc"><table><tr><th>#</th><th>Student</th><th>Midterm mark</th><th>%</th></tr>'+
+  c.students.map(function(st,i){var v=db.m[c.id+'|'+s.id+'|'+st.id+'|'+u.id],has=v!==undefined&&v!=='';
+   return'<tr><td>'+(i+1)+'</td><td>'+esc(st.name)+'</td><td><input type="number" min="0" max="'+u.max+'" style="width:80px" value="'+(has?v:'')+'" onchange="midSet(\''+st.id+'\',this.value)"></td><td>'+(has?Math.round(v/u.max*1000)/10+'%':'–')+'</td></tr>'}).join('')+'</table></div></div>';
+ return h}
+function midTab(){var ad=window.cloud&&cloud.isAdmin;if(ad)setTimeout(midLoad,0);
+ return midEntry()+(ad?'<div class="card"><h2>Midterm – all subjects (Admin)</h2><div id="mid">Loading…</div></div>':'')}
+function midRows(c){var subs=Object.keys(c.subs).sort(),rows=Object.keys(c.stu).map(function(k){var x=c.stu[k],v=subs.map(function(n){return x.p[n]}).filter(function(z){return z!==undefined}),s=v.reduce(function(m,z){return m+z},0);return{n:x.name,p:x.p,s:s,a:v.length?s/v.length:null}});
+ rows.sort(function(a,b){return(b.a===null?-1:b.a)-(a.a===null?-1:a.a)});rows.forEach(function(r,i){r.pos=r.a===null?null:i+1});return{subs:subs,rows:rows}}
+async function midLoad(){if(!window.cloud||!cloud.isAdmin||!$('mid'))return;
+ try{if(!CMB.list)await cmbFetch()}catch(e){$('mid').innerHTML='<p class="bad">Could not load: '+esc(e.message)+'</p>';return}
+ var sv=CMB.src,all;CMB.src='MT';try{all=cmbCompute()}finally{CMB.src=sv}
+ var keys=Object.keys(all).filter(function(k){return Object.keys(all[k].subs).length}).sort();MID.data=all;if(!MID.cls||keys.indexOf(MID.cls)<0)MID.cls=keys[0]||'';
+ var h='<div class="row"><button onclick="CMB.list=null;go()">Refresh from teachers</button>'+(MID.cls?'<button onclick="midPdf()">Download PDF</button>':'')+
+  '<label class="mu">Class <select onchange="MID.cls=this.value;go()">'+keys.map(function(k){return'<option value="'+k+'"'+(k===MID.cls?' selected':'')+'>'+esc(all[k].name)+'</option>'}).join('')+'</select></label></div>';
+ if(!MID.cls){$('mid').innerHTML=h+'<p>No Midterm marks recorded yet.</p>';return}
+ var c=all[MID.cls],R=midRows(c),subs=R.subs,rows=R.rows;
+ var avg=subs.map(function(n){var v=rows.map(function(r){return r.p[n]}).filter(function(z){return z!==undefined});return v.length?v.reduce(function(m,z){return m+z},0)/v.length:null});
+ h+='<div class="sc"><table><tr><th>#</th><th>Student</th>'+subs.map(function(n){return'<th>'+esc(n)+'<br><small class="mu">'+esc(c.subs[n])+'</small></th>'}).join('')+'<th>Total</th><th>Average %</th><th>Grade</th><th>Position</th></tr>'+
+  rows.map(function(r,i){return'<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td>'+subs.map(function(n){var v=r.p[n];return'<td class="'+(v===undefined?'bad':'')+'">'+(v===undefined?'–':Math.round(v))+'</td>'}).join('')+'<td class="b">'+(r.a===null?'–':Math.round(r.s*10)/10)+'</td><td class="b">'+(r.a===null?'–':Math.round(r.a*10)/10)+'</td><td class="b">'+gr(r.a)+'</td><td>'+(r.pos||'–')+'</td></tr>'}).join('')+
+  '<tr><td></td><td class="b">Subject average %</td>'+avg.map(function(v){return'<td class="b">'+(v===null?'–':Math.round(v*10)/10)+'</td>'}).join('')+'<td></td><td></td><td></td><td></td></tr></table></div><p class="mu">Marks shown as % of each subject out-of. Total = sum of subject percentages. Position is by average %. Students are matched by class name and student name.</p>';
+ $('mid').innerHTML=h}
+function midPdf(){if(!pdfOK())return;var c=MID.data&&MID.data[MID.cls];if(!c)return;var R=midRows(c),subs=R.subs,rows=R.rows;
+ var d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});d.setFontSize(14);d.text(c.name+' - Midterm',14,14);
+ d.autoTable({startY:20,styles:{fontSize:8},head:[['#','Student'].concat(subs,['Total','Average %','Grade','Pos'])],
+  body:rows.map(function(r,i){return[i+1,r.n].concat(subs.map(function(n){return r.p[n]===undefined?'-':Math.round(r.p[n])}),[r.a===null?'-':Math.round(r.s*10)/10,r.a===null?'-':Math.round(r.a*10)/10,gr(r.a),r.pos||'-'])})});
+ d.save('Midterm_'+c.name+'.pdf')}
+function clsCard(){var ad=window.cloud&&cloud.isAdmin;return'<div class="card"><h2>Class lists shared by Admin</h2><p class="mu">'+(ad?'Pull students from teachers, then publish so teachers can import them. ':'')+'Import adds missing classes and students; existing names are not duplicated.</p><div class="row">'+(ad?'<button onclick="clsPull()">Pull students from teachers</button><button class="pri" onclick="clsPublish()">Publish class lists</button>':'')+'<button onclick="clsImport()">Import class lists from Admin</button></div></div>'}
+async function clsPublish(){try{var rows=db.classes.map(function(c){return{class_name:c.name,students:c.students.map(function(s){return s.name}),updated_at:new Date().toISOString()}});if(!rows.length){alert('No classes to publish.');return}if(!confirm('Publish '+rows.length+' classes with their student names?'))return;var r=await sbClient().from('class_lists').upsert(rows,{onConflict:'class_name'});if(r.error)throw r.error;alert('Published '+rows.length+' classes.')}catch(x){alert('Failed: '+(x.message||x))}}
+async function clsImport(){try{var r=await sbClient().from('class_lists').select('class_name,students');if(r.error)throw r.error;if(!r.data.length){alert('Nothing published yet.');return}var nc=0,ns=0;r.data.forEach(function(cl){var c=db.classes.find(function(x){return nrm(x.name)===nrm(cl.class_name)});if(!c){c={id:uid(),name:cl.class_name,students:[]};db.classes.push(c);nc++}(cl.students||[]).forEach(function(n){if(!c.students.some(function(s){return nrm(s.name)===nrm(n)})){c.students.push({id:uid(),name:n});ns++}})});save();go();alert('Added '+nc+' classes and '+ns+' students.')}catch(x){alert('Failed: '+(x.message||x))}}
+async function clsPull(){try{if(!CMB.list)await cmbFetch();var snap=JSON.stringify(db.classes),nc=0,ns=0;
+ CMB.list.forEach(function(t){if(t.self)return;(t.d.classes||[]).forEach(function(cl){var c=db.classes.find(function(x){return nrm(x.name)===nrm(cl.name)});if(!c){c={id:uid(),name:cl.name,students:[]};db.classes.push(c);nc++}
+  (cl.students||[]).forEach(function(s){if(!c.students.some(function(y){return nrm(y.name)===nrm(s.name)})){c.students.push({id:uid(),name:s.name});ns++}})})});
+ if(!nc&&!ns){alert('Nothing new to add.');return}
+ if(!confirm('Add '+nc+' classes and '+ns+' students to your account?')){db.classes=JSON.parse(snap);return}
+ save();go();alert('Added '+nc+' classes and '+ns+' students.')}catch(x){alert('Failed: '+(x.message||x))}}
+var MA={cls:'all',res:null};
+function r1(x){return x===null||x===undefined?'–':Math.round(x*10)/10}
+function mStat(a){if(!a.length)return null;var n=a.length,s=a.reduce(function(q,z){return q+z},0),m=s/n,sr=a.slice().sort(function(x,y){return x-y}),md=n%2?sr[(n-1)/2]:(sr[n/2-1]+sr[n/2])/2,v=a.reduce(function(q,z){return q+(z-m)*(z-m)},0)/n,sd=Math.sqrt(v),f=a.filter(function(z){return z<50}).length;
+ return{n:n,m:m,md:md,sd:sd,cv:m?sd/m*100:0,min:sr[0],max:sr[n-1],fail:f,pass:Math.round((n-f)/n*100)}}
+function maBar(p,c){return'<div style="background:#e5e7eb;border-radius:4px;height:10px;min-width:80px"><div style="width:'+Math.max(0,Math.min(100,p))+'%;height:10px;border-radius:4px;background:'+c+'"></div></div>'}
+function maLvl(m){return m>=70?'very good':m>=50?'satisfactory':m>=40?'weak':'critical'}
+function maSec(k,v){db.midSec=db.midSec||{};db.midSec[k]=v;save();go()}
+function maData(){var ad=window.cloud&&cloud.isAdmin,sv=CMB.src,sl=CMB.list,all;
+ if(!ad)CMB.list=[{name:(db.profile&&db.profile.name)||'Me',d:db,self:true}];
+ CMB.src='MT';try{all=cmbCompute()}finally{CMB.src=sv;if(!ad)CMB.list=sl}return all}
+function maTab(){setTimeout(maLoad,0);return'<div class="card"><h2>Midterm analysis</h2><div id="ma">Loading…</div></div>'}
+async function maLoad(){if(!$('ma'))return;var ad=window.cloud&&cloud.isAdmin;
+ try{if(ad&&!CMB.list)await cmbFetch()}catch(e){$('ma').innerHTML='<p class="bad">Could not load: '+esc(e.message)+'</p>';return}
+ var all=maData(),keys=Object.keys(all).filter(function(k){return Object.keys(all[k].subs).length}).sort();
+ if(!keys.length){$('ma').innerHTML='<p>No Midterm marks recorded yet. Enter them in the Midterm tab.</p>';return}
+ if(MA.cls!=='all'&&keys.indexOf(MA.cls)<0)MA.cls='all';
+ var use=MA.cls==='all'?keys:[MA.cls],subj={},stu=[],teach={};
+ use.forEach(function(k){var c=all[k];Object.keys(c.subs).forEach(function(n){teach[n]=c.subs[n]});
+  Object.keys(c.stu).forEach(function(sk){var x=c.stu[sk],ps=[];Object.keys(x.p).forEach(function(n){subj[n]=subj[n]||[];subj[n].push(x.p[n]);ps.push([n,x.p[n]])});
+   stu.push({cls:c.name,name:x.name,ps:ps,a:ps.reduce(function(m,z){return m+z[1]},0)/ps.length,f:ps.filter(function(z){return z[1]<50}).length})})});
+ var SS=Object.keys(subj).map(function(n){var s=mStat(subj[n]);s.name=n;s.t=teach[n];return s}).sort(function(a,b){return a.m-b.m});
+ stu.sort(function(a,b){return b.a-a.a});
+ var allp=[];Object.keys(subj).forEach(function(n){allp=allp.concat(subj[n])});
+ var G=mStat(allp),SA=mStat(stu.map(function(s){return s.a})),sp=Math.round(stu.filter(function(s){return s.a>=50}).length/stu.length*100);
+ var B=[['Below 50',0,50,'#dc2626'],['50-59',50,60,'#f59e0b'],['60-69',60,70,'#eab308'],['70-79',70,80,'#65a30d'],['80-100',80,101,'#16a34a']].map(function(b){var c=allp.filter(function(z){return z>=b[1]&&z<b[2]}).length;return[b[0],c,Math.round(c/allp.length*100),b[3]]});
+ var CL=use.map(function(k){var c=all[k],ss=Object.keys(c.stu).map(function(sk){var ps=Object.keys(c.stu[sk].p).map(function(n){return c.stu[sk].p[n]});return ps.reduce(function(m,z){return m+z},0)/ps.length});var s=mStat(ss);return{name:c.name,n:ss.length,m:s.m,pass:s.pass,sd:s.sd}}).sort(function(a,b){return b.m-a.m});
+ var h='<div class="row"><button onclick="CMB.list=null;go()">Refresh from teachers</button><button onclick="maPdf()">Download PDF</button>'+
+  '<label class="mu">Class <select onchange="MA.cls=this.value;go()"><option value="all"'+(MA.cls==='all'?' selected':'')+'>'+(ad?'Whole school':'All my classes')+'</option>'+keys.map(function(k){return'<option value="'+k+'"'+(k===MA.cls?' selected':'')+'>'+esc(all[k].name)+'</option>'}).join('')+'</select></label></div>';
+ h+='<h3>1. Overall performance</h3><div class="sc"><table><tr><th>Students</th><th>Marks analysed</th><th>Mean %</th><th>Median %</th><th>Std deviation</th><th>CV %</th><th>Highest</th><th>Lowest</th><th>Marks 50%+</th><th>Students with average 50%+</th></tr><tr><td>'+stu.length+'</td><td>'+G.n+'</td><td class="b">'+r1(G.m)+'</td><td>'+r1(G.md)+'</td><td>'+r1(G.sd)+'</td><td>'+r1(G.cv)+'</td><td>'+r1(G.max)+'</td><td>'+r1(G.min)+'</td><td>'+G.pass+'%</td><td>'+sp+'%</td></tr></table></div>';
+ h+='<p class="mu">Level: <b>'+maLvl(G.m)+'</b>. Std deviation shows how spread out marks are (a high CV above 40% means a big gap between strong and weak students).</p>';
+ h+='<div class="sc"><table><tr><th>Mark range</th><th>Marks</th><th>%</th><th></th></tr>'+B.map(function(b){return'<tr><td>'+b[0]+'</td><td>'+b[1]+'</td><td>'+b[2]+'%</td><td>'+maBar(b[2],b[3])+'</td></tr>'}).join('')+'</table></div>';
+ h+='<h3>2. Performance by subject (hardest first)</h3><div class="sc"><table><tr><th>#</th><th>Subject</th><th>Teacher</th><th>n</th><th>Mean %</th><th>Median</th><th>Std dev</th><th>CV %</th><th>Min</th><th>Max</th><th>Pass rate</th><th>Failed</th><th>Grade</th><th></th></tr>'+
+  SS.map(function(s,i){return'<tr><td>'+(i+1)+'</td><td class="b">'+esc(s.name)+'</td><td>'+esc(s.t||'')+'</td><td>'+s.n+'</td><td class="b">'+r1(s.m)+'</td><td>'+r1(s.md)+'</td><td>'+r1(s.sd)+'</td><td>'+r1(s.cv)+'</td><td>'+r1(s.min)+'</td><td>'+r1(s.max)+'</td><td>'+s.pass+'%</td><td>'+s.fail+'</td><td>'+gr(s.m)+'</td><td>'+maBar(s.m,s.m>=50?'#16a34a':'#dc2626')+'</td></tr>'}).join('')+'</table></div>';
+ var hard=SS.filter(function(s){return s.pass<50}),best=SS[SS.length-1];
+ h+='<h3>3. Difficult subjects and what teachers should do</h3>';
+ if(SS.length>1)h+='<p>Most failed subject: <b>'+esc(SS[0].name)+'</b> (mean '+r1(SS[0].m)+'%, pass rate '+SS[0].pass+'%). Best performed: <b>'+esc(best.name)+'</b> (mean '+r1(best.m)+'%, pass rate '+best.pass+'%).</p>';
+ if(!hard.length)h+='<p>No subject has a pass rate below 50%. Teachers should still support the individual students listed in section 5.</p>';
+ else h+='<ul>'+hard.map(function(s){return'<li><b>'+esc(s.name)+'</b> ('+esc(s.t||'')+'): pass rate '+s.pass+'%, mean '+r1(s.m)+'%. '+(s.pass<30?'CRITICAL: re-teach the core topics, give remedial lessons, and review the Midterm questions with the class. ':'Revise the topics where most students lost marks and give extra practice. ')+(s.cv>40?'Marks are very spread out, so group students by ability and use peer tutoring. ':'')+'Set a re-test in 2-3 weeks.</li>'}).join('')+'</ul>';
+ h+='<p class="mu">General actions for teachers: analyse each question to find the topics most missed; use more practical examples and exercises; give weekly short quizzes; mark and return work quickly with feedback; meet parents of students failing several subjects.</p>';
+ h+='<h3>4. Top students</h3><div class="sc"><table><tr><th>#</th><th>Student</th><th>Class</th><th>Average %</th><th>Grade</th><th>Subjects failed</th></tr>'+stu.slice(0,10).map(function(s,i){return'<tr><td>'+(i+1)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.cls)+'</td><td class="b">'+r1(s.a)+'</td><td>'+gr(s.a)+'</td><td>'+s.f+'</td></tr>'}).join('')+'</table></div>';
+ var low=stu.slice().reverse().filter(function(s){return s.a<50||s.f>0}).slice(0,15);
+ h+='<h3>5. Students who need support</h3>';
+ if(!low.length)h+='<p>No student is below 50% in any subject.</p>';
+ else h+='<div class="sc"><table><tr><th>Student</th><th>Class</th><th>Average %</th><th>Subjects failed</th><th>Weakest subjects</th></tr>'+low.map(function(s){var w=s.ps.slice().sort(function(a,b){return a[1]-b[1]}).slice(0,3).map(function(z){return esc(z[0])+' '+Math.round(z[1])+'%'}).join(', ');return'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.cls)+'</td><td class="b">'+r1(s.a)+'</td><td>'+s.f+'</td><td>'+w+'</td></tr>'}).join('')+'</table></div>';
+ h+='<p class="mu">What to do: (1) remedial lessons in the weakest subjects; (2) pair each weak student with a strong classmate; (3) short weekly tests to track progress; (4) meet the parents of students failing 3 or more subjects; (5) check attendance, reading and other causes; (6) re-test after remediation and compare.</p>';
+ h+='<h3>6. Class and school level</h3><div class="sc"><table><tr><th>Class</th><th>Students</th><th>Mean of student averages %</th><th>Std dev</th><th>Students passing (avg 50%+)</th><th></th></tr>'+CL.map(function(c){return'<tr><td>'+esc(c.name)+'</td><td>'+c.n+'</td><td class="b">'+r1(c.m)+'</td><td>'+r1(c.sd)+'</td><td>'+c.pass+'%</td><td>'+maBar(c.m,c.m>=50?'#16a34a':'#dc2626')+'</td></tr>'}).join('')+'<tr><td class="b">School</td><td>'+stu.length+'</td><td class="b">'+r1(SA.m)+'</td><td>'+r1(SA.sd)+'</td><td>'+sp+'%</td><td></td></tr></table></div>';
+ var sec=db.midSec||{};
+ if(ad){h+='<h3>7. Sector (umurenge) level</h3><div class="row"><label class="mu">Sector name <input style="width:140px" value="'+esc(sec.name||'')+'" onchange="maSec(\'name\',this.value)"></label><label class="mu">Sector mean % <input type="number" style="width:80px" value="'+esc(sec.avg||'')+'" onchange="maSec(\'avg\',this.value)"></label><label class="mu">Sector pass rate % <input type="number" style="width:80px" value="'+esc(sec.pass||'')+'" onchange="maSec(\'pass\',this.value)"></label></div>';
+  var sa=parseFloat(sec.avg),spp=parseFloat(sec.pass);
+  if(!isNaN(sa)){var d=SA.m-sa;h+='<p>School mean <b>'+r1(SA.m)+'%</b> vs sector mean <b>'+sa+'%</b>: the school is <b>'+(Math.abs(d)<0.05?'equal to':r1(Math.abs(d))+' points '+(d>0?'above':'below'))+'</b> the sector.'+(!isNaN(spp)?' Pass rate (students) '+sp+'% vs sector '+spp+'%: '+(sp>=spp?'above or equal.':'below, so the school needs extra effort.'):'')+'</p>'}
+  else h+='<p class="mu">Enter the sector mean (and pass rate) from the sector results to compare. The app has no data from other schools.</p>'}
+ MA.res={SS:SS,stu:stu,G:G,SA:SA,sp:sp,CL:CL,low:low,title:MA.cls==='all'?'School':all[MA.cls].name};
+ $('ma').innerHTML=h}
+function maPdf(){if(!pdfOK()||!MA.res)return;var R=MA.res,d=new jspdf.jsPDF({unit:'mm',format:'a4'});d.setFontSize(14);d.text('Midterm analysis - '+R.title,14,14);d.setFontSize(10);
+ d.text('Students: '+R.stu.length+'   Mean: '+r1(R.G.m)+'%   Median: '+r1(R.G.md)+'   Std dev: '+r1(R.G.sd)+'   Pass rate (marks 50%+): '+R.G.pass+'%',14,22);
+ d.autoTable({startY:27,styles:{fontSize:8},head:[['#','Subject','Teacher','n','Mean %','Median','Std dev','Pass rate','Failed']],body:R.SS.map(function(s,i){return[i+1,s.name,s.t||'',s.n,r1(s.m),r1(s.md),r1(s.sd),s.pass+'%',s.fail]})});
+ d.autoTable({styles:{fontSize:8},head:[['Top students','Class','Average %']],body:R.stu.slice(0,10).map(function(s,i){return[(i+1)+'. '+s.name,s.cls,r1(s.a)]})});
+ d.autoTable({styles:{fontSize:8},head:[['Students needing support','Class','Average %','Failed','Weakest subjects']],body:R.low.map(function(s){return[s.name,s.cls,r1(s.a),s.f,s.ps.slice().sort(function(a,b){return a[1]-b[1]}).slice(0,3).map(function(z){return z[0]+' '+Math.round(z[1])+'%'}).join(', ')]})});
+ d.save('Midterm_analysis_'+R.title+'.pdf')}
 function cmb(){setTimeout(cmbLoad,0);return'<div class="card"><h2>Combined marks – all teachers</h2><div id="cmb">Loading…</div></div>'}
 async function cmbFetch(){var us=await cloud.users(),list=[];
  for(var i=0;i<us.length;i++){var u=us[i];if(u.status!=='approved'||u.uid===cloud.user.uid)continue;try{var d=await cloud.loadFor(u.uid);if(d&&d.classes)list.push({name:(d.profile&&d.profile.name)||u.name,d:d})}catch(e){}}
@@ -723,7 +893,7 @@ async function cmbLoad(){if(!window.cloud||!cloud.isAdmin||!$('cmb'))return;
  try{if(!CMB.list)await cmbFetch()}catch(e){$('cmb').innerHTML='<p class="bad">Could not load: '+esc(e.message)+'</p>';return}
  var all=cmbCompute(),keys=Object.keys(all).sort();if(!CMB.cls||!all[CMB.cls])CMB.cls=keys[0]||'';
  CMB.data=all;
- var h='<div class="row"><button onclick="CMB.list=null;go()">Refresh from teachers</button><label class="mu">Marks to analyse <select onchange="CMB.src=this.value;go()"><option value="all"'+(CMB.src==='all'?' selected':'')+'>All recorded marks (total %)</option>'+CATS.map(function(k){return'<option value="'+k[0]+'"'+(CMB.src===k[0]?' selected':'')+'>'+k[1]+' only (average %)</option>'}).join('')+'</select></label>'+
+ var h='<div class="row"><button onclick="CMB.list=null;go()">Refresh from teachers</button><label class="mu">Marks to analyse <select onchange="CMB.src=this.value;go()"><option value="all"'+(CMB.src==='all'?' selected':'')+'>All recorded marks (total %)</option>'+CATS.filter(function(k){return k[0]!=='MT'}).map(function(k){return'<option value="'+k[0]+'"'+(CMB.src===k[0]?' selected':'')+'>'+k[1]+' only (average %)</option>'}).join('')+'</select></label>'+
   '<label class="mu">Class <select onchange="CMB.cls=this.value;go()">'+keys.map(function(k){return'<option value="'+k+'"'+(k===CMB.cls?' selected':'')+'>'+esc(all[k].name)+'</option>'}).join('')+'</select></label></div>';
  h+='<p class="mu">Teachers included: '+CMB.list.map(function(t){return esc(t.name)}).join(', ')+'. Marks are matched by <b>class name</b> and <b>student name</b>, so every teacher must spell them the same way.</p>';
  var c=all[CMB.cls];
@@ -754,23 +924,36 @@ function att(){var c=C(),s=SB();if(!c||!s)return'<div class="card">Add a class i
 function setA(sid,v){var k=S.cls+'|'+S.date+'|'+S.sub;db.att[k]=db.att[k]||{};db.att[k][sid]=v;save();go()}
 function allP(){var k=S.cls+'|'+S.date+'|'+S.sub;db.att[k]=db.att[k]||{};C().students.forEach(function(s){db.att[k][s.id]=db.att[k][s.id]||'P'});save();go()}
 /* ANALYSIS */
-var REM={A:'Excellent',B:'Very good',C:'Good',D:'Fair',E:'Weak',F:'Needs support','–':''};
+var REM={A:'Excellent',B:'Very good',C:'Good',D:'Satisfactory',E:'Adequate',S:'Minimum pass',F:'FAIL','–':''};
+var ZC={A:'#20603D',B:'#4cc38a',C:'#00A1DE',D:'#FAD201',E:'#f0933a',S:'#d97706',F:'#b3261e'};
+function zb(g){return'<span class="zb" style="background:'+(ZC[g]||'#888')+';color:'+(g==='D'?'#1d2420':'#fff')+'" title="'+(REM[g]||'')+'">'+g+'</span>'}
+function zk(l,v,c){return'<div style="--kc:'+c+'"><small>'+l+'</small><b>'+v+'</b></div>'}
+function bestCard(s){var a=[],mx=S.am==='et'?s.et:S.am==='all'?s.eu+s.et:s.eu;db.classes.forEach(function(c){stats(c,s,S.am).sc.forEach(function(x){if(x.p>=50)a.push({c:c.name,x:x})})});a.sort(function(u,v){return v.x.p-u.x.p});var tp=a.slice(0,10),h='<div class="card"><h2>Top performers</h2>';
+if(!tp.length)return h+'<p class="mu">No one at 50%+ yet.</p></div>';
+h+='<p class="mu">All classes &middot; '+amLbl()+' /'+mx+' &middot; '+a.length+' passed, top '+tp.length+'</p>';
+var med=['#FAD201','#b0b7bd','#cd7f32'],em=['&#129351;','&#129352;','&#129353;'];
+h+='<div class="zp">'+tp.slice(0,3).map(function(r,i){return'<div style="border-top:4px solid '+med[i]+'"><div style="font-size:28px">'+em[i]+'</div><b>'+esc(r.x.st.name)+'</b><small class="mu">'+esc(r.c)+'</small><div class="zbig">'+f(r.x.p)+'%</div>'+zb(r.x.g)+'</div>'}).join('')+'</div>';
+tp.slice(3).forEach(function(r,i){h+='<div class="zr"><span>'+(i+4)+'. '+esc(r.x.st.name)+' <small class="mu">'+esc(r.c)+'</small></span><span><b>'+f(r.x.p)+'%</b> '+zb(r.x.g)+'</span></div>'});
+return h+'</div>'}
 function ana(){var c=C(),s=SB();if(!c||!s)return'<div class="card">Add a class in Setup first.</div>';
- var t=stats(c,s),n=t.sc.length,h=pick()+'<div class="card"><div class="row"><button class="pri" onclick="exp()">Export full marks record (Excel)</button><button onclick="marksPdf()">Export marks list (PDF)</button><button class="pri" onclick="perfPdf()">Generate performance report (PDF)</button></div>';
- if(!n)return h+'<p class="mu">No marks recorded yet for this class.</p></div>'+chartsCard();
- var mean=t.sc.reduce(function(a,x){return a+x.p},0)/n,pass=t.sc.filter(function(x){return x.p>=50}).length;
- h+='<div class="st"><div>Students scored<b>'+n+'/'+c.students.length+'</b></div><div>Class mean<b>'+Math.round(mean)+'%</b></div><div>Highest<b>'+Math.round(t.sc[0].p)+'%</b></div><div>Lowest<b>'+Math.round(t.sc[n-1].p)+'%</b></div><div>Pass rate (50%+)<b>'+Math.round(pass/n*100)+'%</b></div></div>';
- h+='<h2>Performance by grade</h2>'+db.gr.map(function(g){return g[0]}).concat('F').map(function(L){var k=t.sc.filter(function(x){return x.g===L}).length;return'<div class="bar"><b style="width:18px">'+L+'</b><i style="width:'+(k/n*70)+'%"></i><span>'+k+' ('+Math.round(k/n*100)+'%)</span></div>'}).join('');
- h+='<p class="mu" style="margin-top:10px">Grade boundaries (minimum %): '+db.gr.map(function(g,i){return g[0]+' <input type="number" style="width:56px" value="'+g[1]+'" onchange="db.gr['+i+'][1]=+this.value;save();go()">'}).join(' ')+' F below E. Adjust to your school’s grading scale.</p></div>';
- h+='<div class="card"><h2>Ranking</h2><div class="sc"><table><tr><th>Pos</th><th>Student</th><th>Total /'+t.max+'</th><th>%</th><th>Grade</th><th>Remark</th></tr>';
- t.sc.concat(t.rs.filter(function(x){return x.p===null})).forEach(function(x){h+='<tr><td>'+(x.pos||'–')+'</td><td>'+esc(x.st.name)+'</td><td>'+f(x.r.t)+'</td><td>'+(x.p===null?'–':Math.round(x.p)+'%')+'</td><td class="b">'+x.g+'</td><td class="'+(x.g==='F'||x.g==='E'?'bad':'')+'">'+REM[x.g]+'</td></tr>'});
+ var t=stats(c,s,S.am),n=t.sc.length,m=S.am==='et'?'et':S.am==='all'?'all':'eu';
+ function sg(k,l,x){return'<button class="'+(m===k?'on':'')+'" onclick="S.am=\''+k+'\';go()">'+l+'<small>/'+x+'</small></button>'}
+ var h=pick()+'<div class="zh"><h2>'+amLbl()+' analysis</h2><p>'+esc(c.name)+' &middot; '+esc(s.name)+(m==='all'?' &middot; End Unit + End Term':' &middot; '+amLbl()+' only')+'</p><div class="zseg">'+sg('eu','End Unit',s.eu)+sg('et','End Term',s.et)+sg('all','Combined',s.eu+s.et)+'</div><div class="zact"><button onclick="exp()">&#128202; Excel</button><button onclick="marksPdf()">&#128196; Marks</button><button onclick="perfPdf()">&#128209; Report</button></div></div>';
+ if(!n)return h+'<div class="card"><p class="mu">No '+amLbl()+' marks yet.</p></div>'+chartsCard();
+ var mean=t.sc.reduce(function(a,x){return a+x.p},0)/n,pass=t.sc.filter(function(x){return x.p>=50}).length,L=db.gr.map(function(g){return g[0]}).concat('F'),cnt=L.map(function(l){return t.sc.filter(function(x){return x.g===l}).length}),mc=Math.max.apply(null,cnt)||1;
+ h+='<div class="zk">'+zk('Scored',n+'/'+c.students.length,'#00A1DE')+zk('Mean',Math.round(mean)+'%','#20603D')+zk('Top',f(t.sc[0].p)+'%','#FAD201')+zk('Low',f(t.sc[n-1].p)+'%','#f0933a')+zk('Pass',Math.round(pass/n*100)+'%','#4cc38a')+zk('Fail',n-pass,'#b3261e')+'</div>';
+ h+='<div class="card"><h2>Grades</h2><div class="zpf"><div style="width:'+(pass/n*100)+'%;background:#20603D"></div><div style="width:'+((n-pass)/n*100)+'%;background:#b3261e"></div></div><p class="mu">PASS '+pass+' &middot; FAIL '+(n-pass)+'</p>'+L.map(function(l,i){return'<div class="zg">'+zb(l)+'<div class="zt"><i style="width:'+(cnt[i]/mc*100)+'%;background:'+(ZC[l]||'#888')+'"></i></div><span class="n">'+cnt[i]+' ('+Math.round(cnt[i]/n*100)+'%)</span></div>'}).join('');
+ h+='<details><summary>Grade scale (min %)</summary><p class="mu" style="margin-top:8px">'+db.gr.map(function(g,i){return g[0]+' <input type="number" style="width:56px" value="'+g[1]+'" onchange="db.gr['+i+'][1]=+this.value;save();go()">'}).join(' ')+' &middot; F = FAIL, below S</p></details></div>';
+ var M=['&#129351;','&#129352;','&#129353;'];
+ h+=bestCard(s)+'<div class="card"><h2>Ranking</h2><div class="sc"><table><tr><th>#</th><th>Student</th><th>/'+t.max+'</th><th>%</th><th>Grade</th><th>Result</th></tr>';
+ t.sc.concat(t.rs.filter(function(x){return x.p===null})).forEach(function(x){var k=x.p!==null;h+='<tr><td>'+(x.pos?(x.pos<4?M[x.pos-1]:x.pos):'-')+'</td><td>'+esc(x.st.name)+'</td><td>'+f(x.r.t)+'</td><td>'+(k?f(x.p)+'%<div class="zm"><i style="width:'+x.p+'%;background:'+(x.p>=50?'#20603D':'#b3261e')+'"></i></div>':'-')+'</td><td>'+(k?zb(x.g):'-')+'</td><td>'+(k?'<span class="zc '+(x.p>=50?'zok':'zno')+'">'+(x.p>=50?'PASS':'FAIL')+'</span>':'<span class="mu">no marks</span>')+'</td></tr>'});
  return h+'</table></div></div>'+chartsCard()}
 var CH=[];
-function chartsCard(){return'<div class="card"><h2>Charts</h2><div class="row"><button class="'+(S.ct==='bar'?'on':'')+'" onclick="S.ct=\'bar\';go()">Bar chart</button><button class="'+(S.ct==='pie'?'on':'')+'" onclick="S.ct=\'pie\';go()">Pie chart</button></div><div class="g2"><div><h2>Performance by grade</h2><canvas id="c1"></canvas></div><div><h2>Attendance (all records)</h2><canvas id="c2"></canvas></div></div><h2>Each student’s score (%)</h2><canvas id="c3"></canvas><h2 style="margin-top:14px">Attendance rate per student (%)</h2><canvas id="c4"></canvas></div>'}
+function chartsCard(){return'<div class="card"><h2>Charts</h2><div class="row"><button class="'+(S.ct==='bar'?'on':'')+'" onclick="S.ct=\'bar\';go()">Bars</button><button class="'+(S.ct==='pie'?'on':'')+'" onclick="S.ct=\'pie\';go()">Pie</button></div><div class="g2"><div><h2>Grades</h2><canvas id="c1"></canvas></div><div><h2>Attendance</h2><canvas id="c2"></canvas></div></div><h2>Scores (%)</h2><canvas id="c3"></canvas><h2 style="margin-top:14px">Attendance per student (%)</h2><canvas id="c4"></canvas></div>'}
 function mkChart(id,type,labels,data,colors,opt){var el=$(id);if(!el||!window.Chart)return;CH.push(new Chart(el,{type:type,data:{labels:labels,datasets:[{data:data,backgroundColor:colors}]},options:Object.assign({responsive:true,plugins:{legend:{display:type==='pie'}}},opt||{})}))}
 function drawCharts(){CH.forEach(function(c){c.destroy()});CH=[];var c=C(),s=SB();if(!c||!s||!window.Chart)return;
  Chart.defaults.color=getComputedStyle(document.body).color;
- var t=stats(c,s),L=db.gr.map(function(g){return g[0]}).concat('F'),col=['#20603D','#4cc38a','#00A1DE','#FAD201','#f0933a','#b3261e'];
+ var t=stats(c,s,S.am),L=db.gr.map(function(g){return g[0]}).concat('F'),col=['#20603D','#4cc38a','#00A1DE','#FAD201','#f0933a','#d97706','#b3261e'];
  mkChart('c1',S.ct,L.map(function(l){return'Grade '+l}),L.map(function(l){return t.sc.filter(function(x){return x.g===l}).length}),col);
  var P=0,La=0,A=0,ar=[];c.students.forEach(function(st){var a=attStat(c.id,st.id);P+=a.p;La+=a.l;A+=a.a;ar.push(a.r)});
  mkChart('c2',S.ct,['Present','Late','Absent'],[P,La,A],['#20603D','#FAD201','#b3261e']);
@@ -861,4 +1044,5 @@ go();
   if(done)return;done=true;window.dispatchEvent(new Event('authchange'))
  }).catch(function(e){off(e)})})();
 </script>
+
 </body></html>
