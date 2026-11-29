@@ -108,7 +108,7 @@ nav#nav{border-radius:0 20px 20px 0;box-shadow:12px 0 40px rgba(0,0,0,.2)}nav#na
 <nav id="nav"></nav>
 <div id="ov" onclick="closeMenu()"></div>
 <div id="v"></div>
-<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Subject sheet</span></p>
+<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Watermark + account</span></p>
 </main>
 <script>
 window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b3261e;color:#fff;padding:10px;border-radius:8px;font-size:13px;cursor:pointer';document.body.appendChild(b)}b.textContent='Error: '+(e.message||'unknown')+(e.lineno?' (line '+e.lineno+')':'')+'. Please send this message to the developer. Tap to hide.';b.onclick=function(){b.remove()}});
@@ -1251,4 +1251,27 @@ function progPdf(d,c,x){var p=progress(x);if(!p)return;d.addPage();pdfHead(d,210
  var here=all[db.cur]&&all[db.cur].m?all[db.cur]:{};BK=Object.assign({},b,{units:here.units||{},m:here.m||{},att:here.att||{}});f(mode);
  db.terms=db.terms||{};Object.keys(all).forEach(function(k){if(k!==db.cur&&all[k].m&&!(db.terms[k]&&db.terms[k].m))db.terms[k]=all[k]});save();go()}})();
 </script>
+<script>
+/* every export carries the school name (watermark on PDF) and the export date */
+function schoolName(){return((db&&db.profile&&db.profile.school)||'BYSAM.STMS').toUpperCase()}
+function stampPdf(d){var n=d.internal.getNumberOfPages(),cur=d.internal.getCurrentPageInfo().pageNumber,name=schoolName(),when=dmy(Date.now());
+ for(var i=1;i<=n;i++){d.setPage(i);var W=d.internal.pageSize.getWidth(),H=d.internal.pageSize.getHeight();
+  d.saveGraphicsState();d.setGState(new d.GState({opacity:0.1}));d.setFont('helvetica','bold');d.setTextColor(32,96,61);
+  var size=48;d.setFontSize(size);var w=d.getTextWidth(name),max=Math.sqrt(W*W+H*H)*0.7;if(w>max){size=size*max/w;d.setFontSize(size);w=max}
+  var a=Math.atan(H/W),h=size*0.3528*0.35;d.text(name,W/2-Math.cos(a)*w/2+Math.sin(a)*h,H/2+Math.sin(a)*w/2+Math.cos(a)*h,{angle:a*180/Math.PI});
+  d.restoreGraphicsState();d.setFont('helvetica','normal');d.setFontSize(7);d.setTextColor(110,110,110);d.text(name+'  |  Exported on '+when,W-6,H-3,{align:'right'})}
+ d.setPage(cur);d.setTextColor(0,0,0)}
+(function(){
+ if(window.jspdf&&window.jspdf.jsPDF){var Base=window.jspdf.jsPDF,Wrapped=function(o){var d=new Base(o),done=false,out=d.output,sv=d.save,once=function(){if(!done){done=true;stampPdf(d)}};
+   d.output=function(){once();return out.apply(d,arguments)};d.save=function(){once();return sv.apply(d,arguments)};return d};
+  Object.assign(Wrapped,Base);window.jspdf=Object.assign({},window.jspdf,{jsPDF:Wrapped})}
+ if(window.XLSX){var write=XLSX.write;XLSX.write=function(wb,o){wb.SheetNames.forEach(function(n){XLSX.utils.sheet_add_aoa(wb.Sheets[n],[[],[schoolName()+'  |  Exported on '+dmy(Date.now())]],{origin:-1})});return write.call(XLSX,wb,o)}}
+})();
+/* signed-in account (email) at the bottom left of the Dashboard */
+(function(){var f=go;go=function(){var r=f.apply(this,arguments),u=$('ub');if(u)u.classList.toggle('accbl',(AUTH==='in'||AUTH==='local')&&S.tab==='dash');document.body.classList.toggle('hasacc',!!(u&&u.classList.contains('accbl')));return r}})();
+</script>
+<style>
+#ub.accbl{position:fixed;left:10px;bottom:10px;top:auto;right:auto;z-index:40;width:auto;max-width:min(320px,calc(100vw - 20px));margin:0;padding:8px 12px;border-radius:12px;background:#fff;color:#1d2b26;border:1px solid #cdd8d2;box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:12px;word-break:break-word}
+body.hasacc{padding-bottom:130px}
+</style>
 </body></html>
