@@ -87,7 +87,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:8px}
 <nav id="nav"></nav>
 <div id="ov" onclick="closeMenu()"></div>
 <div id="v"></div>
-<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Support tab</span></p>
+<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Support in Analysis</span></p>
 </main>
 <script>
 window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b3261e;color:#fff;padding:10px;border-radius:8px;font-size:13px;cursor:pointer';document.body.appendChild(b)}b.textContent='Error: '+(e.message||'unknown')+(e.lineno?' (line '+e.lineno+')':'')+'. Please send this message to the developer. Tap to hide.';b.onclick=function(){b.remove()}});
@@ -894,7 +894,8 @@ function supRows(all){var s=SB(),out=[];if(!s)return out;var mx=s.eu+s.et;
   out.push({n:x.st.name,c:c.name,p:x.p,adv:supAdv(x.p,x.r.cp,a,e)})})});
  out.sort(function(a,b){return a.p-b.p});return out.slice(0,10)}
 function supTable(r,sc){return r.length?'<div class="sc"><table><tr><th>#</th><th>Student</th>'+(sc?'<th>Class</th>':'')+'<th>%</th><th>Advice for teacher / school</th><th>Advice to student</th></tr>'+r.map(function(x,i){return'<tr><td>'+(i+1)+'</td><td>'+esc(x.n)+'</td>'+(sc?'<td>'+esc(x.c)+'</td>':'')+'<td class="b bad">'+Math.round(x.p)+'%</td><td>'+esc(x.adv.t)+'</td><td>'+esc(x.adv.s)+'</td></tr>'}).join('')+'</table></div>':'<p>No student below 50% recorded.</p>'}
-function sup(){var s=SB(),h=pick()+'<div class="card"><h2>Support – 10 lowest failing students'+(s?' ('+esc(s.name)+')':'')+'</h2><p class="mu">Students below 50%, lowest first. A student with no End Term mark yet counts as 0 for it, so enter all marks first.</p><h3>Class: '+esc(C()?C().name:'')+'</h3>'+supTable(supRows(false),false)+'<h3>All my classes</h3>'+supTable(supRows(true),true)+'<div class="row"><button class="pri" onclick="supPdf()">Download support report (PDF)</button></div></div>';
+function sup(){return pick()+supBody()}
+function supBody(){var s=SB(),h='<div class="card"><h2>Support – 10 lowest failing students'+(s?' ('+esc(s.name)+')':'')+'</h2><p class="mu">Students below 50%, lowest first. A student with no End Term mark yet counts as 0 for it, so enter all marks first.</p><h3>Class: '+esc(C()?C().name:'')+'</h3>'+supTable(supRows(false),false)+'<h3>All my classes</h3>'+supTable(supRows(true),true)+'<div class="row"><button class="pri" onclick="supPdf()">Download support report (PDF)</button></div></div>';
  if(window.cloud&&cloud.isAdmin){h+='<div class="card"><h2>Whole school – 10 lowest failing students (all teachers)</h2><div id="supS">Loading…</div></div>';setTimeout(supLoad,0)}
  return h}
 async function supLoad(){var e=$('supS');if(!e)return;try{if(!CMB.list)await cmbFetch();CMB.src='all';var all=cmbCompute(),rows=[];
@@ -981,7 +982,7 @@ function ana(){var c=C(),s=SB();if(!c||!s)return'<div class="card">Add a class i
  var M=['&#129351;','&#129352;','&#129353;'];
  h+=bestCard(s)+'<div class="card"><h2>Ranking</h2><div class="sc"><table><tr><th>#</th><th>Student</th><th>/'+t.max+'</th><th>%</th><th>Grade</th><th>Result</th></tr>';
  t.sc.concat(t.rs.filter(function(x){return x.p===null})).forEach(function(x){var k=x.p!==null;h+='<tr><td>'+(x.pos?(x.pos<4?M[x.pos-1]:x.pos):'-')+'</td><td>'+esc(x.st.name)+'</td><td>'+f(x.r.t)+'</td><td>'+(k?f(x.p)+'%<div class="zm"><i style="width:'+x.p+'%;background:'+(x.p>=50?'#20603D':'#b3261e')+'"></i></div>':'-')+'</td><td>'+(k?zb(x.g):'-')+'</td><td>'+(k?'<span class="zc '+(x.p>=50?'zok':'zno')+'">'+(x.p>=50?'PASS':'FAIL')+'</span>':'<span class="mu">no marks</span>')+'</td></tr>'});
- return h+'</table></div></div>'+chartsCard()}
+ return h+'</table></div></div>'+supBody()+chartsCard()}
 var CH=[];
 function chartsCard(){return'<div class="card"><h2>Charts</h2><div class="row"><button class="'+(S.ct==='bar'?'on':'')+'" onclick="S.ct=\'bar\';go()">Bars</button><button class="'+(S.ct==='pie'?'on':'')+'" onclick="S.ct=\'pie\';go()">Pie</button></div><div class="g2"><div><h2>Grades</h2><canvas id="c1"></canvas></div><div><h2>Attendance</h2><canvas id="c2"></canvas></div></div><h2>Scores (%)</h2><canvas id="c3"></canvas><h2 style="margin-top:14px">Attendance per student (%)</h2><canvas id="c4"></canvas></div>'}
 function mkChart(id,type,labels,data,colors,opt){var el=$(id);if(!el||!window.Chart)return;CH.push(new Chart(el,{type:type,data:{labels:labels,datasets:[{data:data,backgroundColor:colors}]},options:Object.assign({responsive:true,plugins:{legend:{display:type==='pie'}}},opt||{})}))}
