@@ -87,7 +87,7 @@ details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:8px}
 <nav id="nav"></nav>
 <div id="ov" onclick="closeMenu()"></div>
 <div id="v"></div>
-<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 4 Nov 2026, build 20</span></p>
+<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Support tab</span></p>
 </main>
 <script>
 window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b3261e;color:#fff;padding:10px;border-radius:8px;font-size:13px;cursor:pointer';document.body.appendChild(b)}b.textContent='Error: '+(e.message||'unknown')+(e.lineno?' (line '+e.lineno+')':'')+'. Please send this message to the developer. Tap to hide.';b.onclick=function(){b.remove()}});
@@ -121,7 +121,7 @@ function pick(){if(!C()&&db.classes.length)S.cls=db.classes[0].id;
 function menu(){var o=document.getElementById('nav').classList.toggle('open');document.getElementById('ov').classList.toggle('open',o)}
 function closeMenu(){document.getElementById('nav').classList.remove('open');document.getElementById('ov').classList.remove('open')}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()});
-function nav(){$('hb').style.display='flex';var t=[['dash','Dashboard'],['prof','Profile'],['setup','Setup'],['stu','Students'],['marks','Marks'],['midt','Midterm'],['att','Attendance'],['ntf','Notify'],['ana','Analysis'],['mana','Midterm analysis'],['cert','Certificates'],['exm','Exams'],['dry','Class Diary'],['rep','Reports'],['bak','Backup']];
+function nav(){$('hb').style.display='flex';var t=[['dash','Dashboard'],['prof','Profile'],['setup','Setup'],['stu','Students'],['marks','Marks'],['midt','Midterm'],['att','Attendance'],['ntf','Notify'],['ana','Analysis'],['mana','Midterm analysis'],['sup','Support'],['cert','Certificates'],['exm','Exams'],['dry','Class Diary'],['rep','Reports'],['bak','Backup']];
  if(window.cloud&&cloud.isAdmin){t.push(['cmb','Combined marks']);t.push(['adm','Admin'])}$('nav').innerHTML=t.map(function(x){return'<button class="'+(S.tab===x[0]?'on':'')+'" onclick="S.tab=\''+x[0]+'\';go()">'+x[1]+'</button>'}).join('')}
 function go(){closeMenu();
  if(/^#exam=/.test(location.hash)){return exStudent()}
@@ -134,7 +134,7 @@ function go(){closeMenu();
  $('ub').innerHTML=AUTH==='in'?esc(cloud.user.email||'')+(cloud.isAdmin?' <b>(Admin)</b>':'')+' <button onclick="cloud.logout().catch(function(e){alert(\'Sign-out failed: \'+e.message)})">Sign out</button> <span id="sv">'+esc(ST)+'</span>':(LU?'Signed in as <b>'+esc(LU)+'</b> <button onclick="lOut()">Sign out</button> <span class="mu">Data is saved in this browser only – use the Backup tab.</span>':'<b class="bad">Not connected – data is saved in this browser only.</b> '+esc(window.cloudWhy||''));
  if(!db.profile)S.tab='prof';
  if(db.profile&&db.subjects.some(function(x){return x.id===db.profile.sub}))S.sub=db.profile.sub;else if(!SB())S.sub=db.subjects[0]?db.subjects[0].id:'';
- nav();$('v').innerHTML=({dash:dash,adm:adm,cmb:cmb,midt:midTab,mana:maTab,ntf:notify,prof:function(){return prof()+accCard()},setup:function(){return setup()+clsCard()},stu:stu,marks:marks,att:att,ana:ana,cert:cert,rep:repTab,bak:bak,exm:exm,dry:dry})[S.tab]();if(S.tab==='exm')exmLoad();if(S.tab==='ana')drawCharts();if(S.tab==='dash')drawDash()}
+ nav();$('v').innerHTML=({dash:dash,adm:adm,cmb:cmb,midt:midTab,mana:maTab,ntf:notify,prof:function(){return prof()+accCard()},setup:function(){return setup()+clsCard()},stu:stu,marks:marks,att:att,ana:ana,cert:cert,rep:repTab,bak:bak,exm:exm,dry:dry,sup:sup})[S.tab]();if(S.tab==='exm')exmLoad();if(S.tab==='ana')drawCharts();if(S.tab==='dash')drawDash()}
 /* PROFILE */
 function prof(){var p=db.profile||{};
  return'<div class="card"><h2>'+(db.profile?'Teacher profile':'Register as a teacher')+'</h2><div class="row"><input id="pn" placeholder="Your full name" value="'+esc(p.name||S.pn||'')+'"><input id="ps" placeholder="School name" value="'+esc(p.school||'')+'"></div><div class="row"><label class="mu">Academic year <input id="py" style="width:130px" placeholder="2026-2027" value="'+esc(p.year||(new Date().getFullYear()+'-'+(new Date().getFullYear()+1)))+'"></label><select id="pt">'+['Term 1','Term 2','Term 3'].map(function(t){return'<option'+(p.term===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select><select id="psub">'+opts(db.subjects,p.sub||S.sub)+'</select></div><p class="mu">Choose the subject you teach. You can add other subjects in Setup.</p><button class="pri" onclick="saveProf()">Save &amp; continue</button></div>'}
@@ -877,6 +877,40 @@ function maPdf(){if(!pdfOK()||!MA.res)return;var R=MA.res,d=new jspdf.jsPDF({uni
  d.autoTable({styles:{fontSize:8},head:[['Top students','Class','Average %']],body:R.stu.slice(0,10).map(function(s,i){return[(i+1)+'. '+s.name,s.cls,r1(s.a)]})});
  d.autoTable({styles:{fontSize:8},head:[['Students needing support','Class','Average %','Failed','Weakest subjects']],body:R.low.map(function(s){return[s.name,s.cls,r1(s.a),s.f,s.ps.slice().sort(function(a,b){return a[1]-b[1]}).slice(0,3).map(function(z){return z[0]+' '+Math.round(z[1])+'%'}).join(', ')]})});
  d.save('Midterm_analysis_'+R.title+'.pdf')}
+
+/* SUPPORT: 10 lowest failing students + advice */
+var SUP={};
+function supAdv(p,cp,a,e){var t=[],s=[],w=null;
+ CATS.forEach(function(k){if(cp[k[0]]!==undefined&&(w===null||cp[k[0]]<w[1]))w=[SHORT[k[0]],cp[k[0]]]});
+ if(p<20){t.push('Critical: check the basics, give weekly one-to-one or peer tutoring, meet the parent/guardian, check attendance and health.');s.push('Go back to the basic topics, ask your teacher for help every week and study a little every day with a classmate.')}
+ else if(p<35){t.push('Run remedial lessons twice a week with simpler notes and short exercises; pair with a strong student.');s.push('Join the remedial group, redo every exercise you got wrong and ask questions in class.')}
+ else{t.push('Close to passing (needs about '+Math.ceil(50-p)+'% more): short revision on weak topics and past-paper practice.');s.push('You are close to passing. Revise your weak topics and practise past-paper questions every week.')}
+ if(a!==null&&e!==null){if(e<a-15){t.push('Weaker in End Term than in class work: teach exam technique and time management.');s.push('Practise answering questions in a set time and read each question carefully.')}else if(a<e-15){t.push('Class work is weak: follow up homework, quizzes and attendance.');s.push('Do every homework and quiz and attend every lesson.')}}
+ if(w&&w[1]<50)t.push('Weakest area: '+w[0]+' ('+Math.round(w[1])+'%).');
+ return{t:t.join(' '),s:s.join(' ')}}
+function supRows(all){var s=SB(),out=[];if(!s)return out;var mx=s.eu+s.et;
+ (all?db.classes:[C()]).forEach(function(c){if(!c)return;stats(c,s).rs.forEach(function(x){if(x.p===null||x.p>=50)return;
+  var a=x.r.avg===null||!s.eu?null:x.r.avg/s.eu*100,e=x.r.et===null||!s.et?null:x.r.et/s.et*100;
+  out.push({n:x.st.name,c:c.name,p:x.p,adv:supAdv(x.p,x.r.cp,a,e)})})});
+ out.sort(function(a,b){return a.p-b.p});return out.slice(0,10)}
+function supTable(r,sc){return r.length?'<div class="sc"><table><tr><th>#</th><th>Student</th>'+(sc?'<th>Class</th>':'')+'<th>%</th><th>Advice for teacher / school</th><th>Advice to student</th></tr>'+r.map(function(x,i){return'<tr><td>'+(i+1)+'</td><td>'+esc(x.n)+'</td>'+(sc?'<td>'+esc(x.c)+'</td>':'')+'<td class="b bad">'+Math.round(x.p)+'%</td><td>'+esc(x.adv.t)+'</td><td>'+esc(x.adv.s)+'</td></tr>'}).join('')+'</table></div>':'<p>No student below 50% recorded.</p>'}
+function sup(){var s=SB(),h=pick()+'<div class="card"><h2>Support – 10 lowest failing students'+(s?' ('+esc(s.name)+')':'')+'</h2><p class="mu">Students below 50%, lowest first. A student with no End Term mark yet counts as 0 for it, so enter all marks first.</p><h3>Class: '+esc(C()?C().name:'')+'</h3>'+supTable(supRows(false),false)+'<h3>All my classes</h3>'+supTable(supRows(true),true)+'<div class="row"><button class="pri" onclick="supPdf()">Download support report (PDF)</button></div></div>';
+ if(window.cloud&&cloud.isAdmin){h+='<div class="card"><h2>Whole school – 10 lowest failing students (all teachers)</h2><div id="supS">Loading…</div></div>';setTimeout(supLoad,0)}
+ return h}
+async function supLoad(){var e=$('supS');if(!e)return;try{if(!CMB.list)await cmbFetch();CMB.src='all';var all=cmbCompute(),rows=[];
+ Object.keys(all).forEach(function(k){var c=all[k];Object.keys(c.stu).forEach(function(sk){var x=c.stu[sk],ns=Object.keys(x.p);if(!ns.length)return;var a=ns.reduce(function(m,n){return m+x.p[n]},0)/ns.length;if(a>=50)return;
+  var bad=ns.filter(function(n){return x.p[n]<50}).sort(function(m,n){return x.p[m]-x.p[n]}),ad=supAdv(a,{},null,null);
+  rows.push({n:x.name,c:c.name,p:a,adv:{t:ad.t+' Failing in: '+bad.join(', ')+'. These subject teachers should plan joint support.',s:ad.s+' Start with '+bad[0]+'.'}})})});
+ rows.sort(function(a,b){return a.p-b.p});SUP.sch=rows.slice(0,10);e.innerHTML=supTable(SUP.sch,true)+'<p class="mu">Average of all subjects recorded by all teachers; class and student names must be spelled the same by every teacher.</p>'}catch(x){e.innerHTML='<p class="bad">Could not load: '+esc(x.message)+'</p>'}}
+function supPdf(){if(!pdfOK())return;var P=db.profile||{},s=SB(),d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),first=true,
+ G=['Timetable remedial lessons and track each listed student weekly (attendance, homework, quizzes).','Meet the parents/guardians of these students and agree on a home study routine.','Form peer study groups; pair each student with a strong classmate.','Re-test after 3-4 weeks and update this list.'];
+ function sec(t,r,sc){if(!first)d.addPage();first=false;pdfHead(d,297,'SUPPORT REPORT – '+P.term+', '+P.year);d.setFontSize(11);d.text(t,14,26);
+  d.autoTable({startY:30,margin:{left:14,right:14},styles:{fontSize:8,cellPadding:1.5},headStyles:{fillColor:[32,96,61]},head:[['#','Student'].concat(sc?['Class']:[],['%','Advice for teacher / school','Advice to student'])],body:r.length?r.map(function(x,i){return[i+1,x.n].concat(sc?[x.c]:[],[Math.round(x.p)+'%',x.adv.t,x.adv.s])}):[['','No student below 50%']]});
+  var y=d.lastAutoTable.finalY+8;if(y>170){d.addPage();y=20}d.setFontSize(10);d.text('General recommendations',14,y);d.setFontSize(9);d.text(G.map(function(g,i){return(i+1)+'. '+g}),14,y+6)}
+ sec('Class '+(C()?C().name:'')+' - '+(s?s.name:'')+' (teacher: '+(P.name||'')+')',supRows(false),false);
+ sec('All my classes - '+(s?s.name:''),supRows(true),true);
+ if(window.cloud&&cloud.isAdmin&&SUP.sch)sec('Whole school - all teachers (average of all subjects)',SUP.sch,true);
+ DL.save({filename:'Support_report.pdf',data:d.output('arraybuffer')}).catch(function(){})}
 function cmb(){setTimeout(cmbLoad,0);return'<div class="card"><h2>Combined marks – all teachers</h2><div id="cmb">Loading…</div></div>'}
 async function cmbFetch(){var us=await cloud.users(),list=[];
  for(var i=0;i<us.length;i++){var u=us[i];if(u.status!=='approved'||u.uid===cloud.user.uid)continue;try{var d=await cloud.loadFor(u.uid);if(d&&d.classes)list.push({name:(d.profile&&d.profile.name)||u.name,d:d})}catch(e){}}
