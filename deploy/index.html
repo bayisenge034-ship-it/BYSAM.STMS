@@ -108,7 +108,7 @@ nav#nav{border-radius:0 20px 20px 0;box-shadow:12px 0 40px rgba(0,0,0,.2)}nav#na
 <nav id="nav"></nav>
 <div id="ov" onclick="closeMenu()"></div>
 <div id="v"></div>
-<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Dates on exports</span></p>
+<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Subject sheet</span></p>
 </main>
 <script>
 window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b3261e;color:#fff;padding:10px;border-radius:8px;font-size:13px;cursor:pointer';document.body.appendChild(b)}b.textContent='Error: '+(e.message||'unknown')+(e.lineno?' (line '+e.lineno+')':'')+'. Please send this message to the developer. Tap to hide.';b.onclick=function(){b.remove()}});
@@ -318,6 +318,7 @@ function marks(){var c=C(),s=SB();if(!c||!s)return'<div class="card">Add a class
  h+='<div class="row">'+CATS.map(function(k){return'<button class="pri" onclick="addUnit(\''+k[0]+'\')">+ '+k[1]+'</button>'}).join(' ')+'</div>';
  h+='<div class="row"><span class="mu">Show columns:</span><button class="'+(mc==='all'?'on':'')+'" onclick="S.mcat=\'all\';go()">All</button>'+CATS.map(function(k){return'<button class="'+(mc===k[0]?'on':'')+'" onclick="S.mcat=\''+k[0]+'\';go()">'+SHORT[k[0]]+'</button>'}).join(' ')+'</div>';
  h+='<div class="row"><label class="mu">Export: <select id="mx"><option value="all">Full marks list (with End Unit, End Term, total)</option>'+used.map(function(k){return'<option value="'+k[0]+'">'+k[1]+' only (marks as recorded)</option>'}).join('')+'</select></label><button onclick="marksPdf($(\'mx\').value)">Export marks list (PDF)</button></div>';
+ h+='<div class="row"><b>Marks sheet: End Unit /'+s.eu+' and End Term /'+s.et+' only</b><button class="pri" onclick="pdf40()">PDF</button><button onclick="xls40()">Excel</button></div>';
  h+=etCard(c,s);
  h+='<div class="sc"><table><tr><th class="stk">Student</th>';
  shown.forEach(function(u){h+='<th><span class="mu">'+esc(catName(u.cat))+'</span><br><input style="width:90px" value="'+esc(u.name)+'" onchange="unitF(\''+u.id+'\',\'name\',this.value)"><br>out of <input type="number" style="width:55px" value="'+u.max+'" onchange="unitF(\''+u.id+'\',\'max\',this.value)"><button class="x" onclick="delUnit(\''+u.id+'\')">&times;</button>'+(u.cat==='GP'?grpCtl(c,u):'')+'</th>'});
@@ -784,6 +785,21 @@ function drawDash(){CH.forEach(function(c){c.destroy()});CH=[];if(!window.Chart)
 /* date(s) on which the marks of one assessment (uid, or 'ETR' for End Term) were recorded */
 function recDate(cid,subid,uid){var a=0,b=0;Object.keys(db.md||{}).forEach(function(k){var p=k.split('|');if(p[0]!==cid||p[1]!==subid||p[3]!==uid||db.m[k]===undefined)return;var x=db.md[k];if(!a||x.f<a)a=x.f;if(x.f>b)b=x.f});
  return!a?'no date':dmy(a)===dmy(b)?dmy(a):dmy(a)+' - '+dmy(b)}
+/* MARKS SHEET: End Unit and End Term only, on the maximum of the subject */
+function rows40(){var c=C(),s=SB(),on=function(v){return v===null?'':rd(v)};
+ return c.students.map(function(st,i){var r=calc(c.id,s,st.id);return[i+1,st.name,on(r.avg),on(r.et)]})}
+function dates40(c,s){var ids=(db.units[c.id+'|'+s.id]||[]).map(function(u){return u.id}),a=0,b=0;Object.keys(db.md||{}).forEach(function(k){var p=k.split('|');if(p[0]!==c.id||p[1]!==s.id||ids.indexOf(p[3])<0||db.m[k]===undefined)return;var x=db.md[k];if(!a||x.f<a)a=x.f;if(x.f>b)b=x.f});
+ return[!a?'no date':dmy(a)===dmy(b)?dmy(a):dmy(a)+' - '+dmy(b),recDate(c.id,s.id,'ETR')]}
+function head40(){var s=SB();return['No','Student','End Unit /'+s.eu,'End Term /'+s.et]}
+function pdf40(){if(!pdfOK())return;var c=C(),s=SB(),P=db.profile;if(!c||!s)return;var d=new jspdf.jsPDF({unit:'mm',format:'a4'}),dt=dates40(c,s);
+ pdfHead(d,210,'Marks sheet – '+c.name+' – '+s.name);d.setFontSize(9);d.text(P.term+'   |   Recorded: End Unit '+dt[0]+', End Term '+dt[1],105,30,{align:'center'});
+ d.autoTable({startY:34,head:[head40()],body:rows40(),theme:'grid',styles:{fontSize:9,cellPadding:1.6,halign:'center'},columnStyles:{1:{halign:'left',cellWidth:80}},headStyles:{fillColor:[32,96,61]}});
+ var y=d.lastAutoTable.finalY+14;if(y>285){d.addPage();y=20}d.text('Teacher: '+(P.name||'')+'      Signature: ______________      Date: ____________',14,y);
+ DL.save({filename:'Sheet_'+(c.name+'_'+s.name).replace(/\W+/g,'_')+'.pdf',data:d.output('arraybuffer')}).catch(function(){})}
+function xls40(){var c=C(),s=SB(),P=db.profile;if(!c||!s)return;var dt=dates40(c,s),wb=XLSX.utils.book_new();
+ var a=[['School: '+(P.school||''),'Class: '+c.name,'Subject: '+s.name,P.term+' '+P.year],['Teacher: '+(P.name||'')],[],head40(),['','Recording date',dt[0],dt[1]]].concat(rows40());
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Marks sheet');
+ DL.save({filename:'Sheet_'+(c.name+'_'+s.name).replace(/\W+/g,'_')+'.xlsx',data:XLSX.write(wb,{bookType:'xlsx',type:'array'})}).catch(function(){})}
 function marksPdf(cat){cat=cat||'all';if(!pdfOK())return;var c=C(),s=SB(),P=db.profile;if(!c||!s)return;
  var all=db.units[c.id+'|'+s.id]||[],us=cat==='all'?all:all.filter(function(u){return(u.cat||'EU')===cat}),t=stats(c,s),d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
  if(!us.length){alert('No assessments of this type have been recorded yet.');return}
