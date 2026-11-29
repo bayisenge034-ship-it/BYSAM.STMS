@@ -108,7 +108,7 @@ nav#nav{border-radius:0 20px 20px 0;box-shadow:12px 0 40px rgba(0,0,0,.2)}nav#na
 <nav id="nav"></nav>
 <div id="ov" onclick="closeMenu()"></div>
 <div id="v"></div>
-<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Terms + Progress</span></p>
+<p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 29 Nov 2026, Dates on exports</span></p>
 </main>
 <script>
 window.addEventListener('error',function(e){var b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b3261e;color:#fff;padding:10px;border-radius:8px;font-size:13px;cursor:pointer';document.body.appendChild(b)}b.textContent='Error: '+(e.message||'unknown')+(e.lineno?' (line '+e.lineno+')':'')+'. Please send this message to the developer. Tap to hide.';b.onclick=function(){b.remove()}});
@@ -781,6 +781,9 @@ function drawDash(){CH.forEach(function(c){c.destroy()});CH=[];if(!window.Chart)
  mkChart('d1','bar',DASH.labels,DASH.means,'#00A1DE',y);
  mkChart('d2','doughnut',DASH.L.map(function(l){return'Grade '+l}),DASH.gc,col,{plugins:{legend:{display:true}}});
  mkChart('d3','bar',DASH.labels,DASH.att,'#20603D',y)}
+/* date(s) on which the marks of one assessment (uid, or 'ETR' for End Term) were recorded */
+function recDate(cid,subid,uid){var a=0,b=0;Object.keys(db.md||{}).forEach(function(k){var p=k.split('|');if(p[0]!==cid||p[1]!==subid||p[3]!==uid||db.m[k]===undefined)return;var x=db.md[k];if(!a||x.f<a)a=x.f;if(x.f>b)b=x.f});
+ return!a?'no date':dmy(a)===dmy(b)?dmy(a):dmy(a)+' - '+dmy(b)}
 function marksPdf(cat){cat=cat||'all';if(!pdfOK())return;var c=C(),s=SB(),P=db.profile;if(!c||!s)return;
  var all=db.units[c.id+'|'+s.id]||[],us=cat==='all'?all:all.filter(function(u){return(u.cat||'EU')===cat}),t=stats(c,s),d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
  if(!us.length){alert('No assessments of this type have been recorded yet.');return}
@@ -788,15 +791,16 @@ function marksPdf(cat){cat=cat||'all';if(!pdfOK())return;var c=C(),s=SB(),P=db.p
  pdfHead(d,297,(one?catName(cat)+' marks':'Marks list')+' – '+c.name+' – '+s.name);
  d.setFontSize(9);d.setTextColor(60,60,60);d.text(P.term+'   |   '+s.periods+' periods per week'+(one?'':'   |   Total '+t.max+' marks')+'   |   Teacher: '+P.name,148.5,30,{align:'center'});
  if(!one){
-  head=['No','Student'].concat(us.map(function(u){return SHORT[u.cat||'EU']+': '+u.name+'\n/'+u.max}),['End Unit\n/'+s.eu,'End Term\n/'+s.et,'Total\n/'+t.max,'%','Grade','Pos.']);
+  head=['No','Student'].concat(us.map(function(u){return SHORT[u.cat||'EU']+': '+u.name+'\n/'+u.max+'\n'+recDate(c.id,s.id,u.id)}),['End Unit\n/'+s.eu,'End Term\n/'+s.et+'\n'+recDate(c.id,s.id,'ETR'),'Total\n/'+t.max,'%','Grade','Pos.']);
   body=t.rs.map(function(x,i){return[i+1,x.st.name].concat(us.map(function(u){var v=val(x.st,u);return v===null?'':v}),[rd(x.r.avg),x.r.et===null?'':x.r.et,rd(x.r.t),x.p===null?'':Math.round(x.p)+'%',x.g,x.pos||''])});
   foot=t.sc.length?'Class average: '+Math.round(t.sc.reduce(function(a,x){return a+x.p},0)/t.sc.length)+'%   |   Highest: '+Math.round(t.sc[0].p)+'%   |   Lowest: '+Math.round(t.sc[t.sc.length-1].p)+'%   |   Students scored: '+t.sc.length+' of '+c.students.length:''}
  else{
   var same=us.every(function(u){return u.max===us[0].max}),avgs=[];
-  head=['No','Student'].concat(us.map(function(u){return u.name+'\n/'+u.max}),us.length>1?['Average %']:[],same&&us.length>1?['Average\n/'+us[0].max]:[]);
+  head=['No','Student'].concat(us.map(function(u){return u.name+'\n/'+u.max+'\n'+recDate(c.id,s.id,u.id)}),us.length>1?['Average %']:[],same&&us.length>1?['Average\n/'+us[0].max]:[]);
   body=c.students.map(function(st,i){var p=0,n=0;us.forEach(function(u){var v=val(st,u);if(v!==null){p+=v/u.max;n++}});var a=n?p/n:null;if(a!==null)avgs.push(a);
    return[i+1,st.name].concat(us.map(function(u){var v=val(st,u);return v===null?'–':v}),us.length>1?[a===null?'–':Math.round(a*100)+'%']:[],same&&us.length>1?[a===null?'–':rd(a*us[0].max)]:[])});
   foot='Class average: '+(avgs.length?Math.round(avgs.reduce(function(x,y){return x+y},0)/avgs.length*100)+'%':'–')+'   |   Students with marks: '+avgs.length+' of '+c.students.length+(c.students.length-avgs.length?'   |   No mark: '+(c.students.length-avgs.length):'')}
+ d.setFontSize(8);d.text('Date under each assessment = recording date.   Printed: '+dmy(Date.now()),8,32.5);
  d.autoTable({startY:34,head:[head],body:body,margin:{left:8,right:8},horizontalPageBreak:true,horizontalPageBreakRepeat:[0,1],styles:{fontSize:us.length>8?6:7.5,cellPadding:1.4,halign:'center'},columnStyles:{1:{halign:'left',cellWidth:42}},headStyles:{fillColor:[32,96,61]}});
  if(foot){d.setFontSize(9);d.setTextColor(30,30,30);d.text(foot,8,d.lastAutoTable.finalY+7)}
  DL.save({filename:(one?catName(cat)+'_marks_':'Marks_list_')+c.name.replace(/\W+/g,'_')+'_'+s.name.replace(/\W+/g,'_')+'.pdf',data:d.output('arraybuffer')}).catch(function(){})}
@@ -922,7 +926,7 @@ async function midLoad(){if(!window.cloud||!cloud.isAdmin||!$('mid'))return;
   '<tr><td></td><td class="b">Subject average %</td>'+avg.map(function(v){return'<td class="b">'+(v===null?'–':Math.round(v*10)/10)+'</td>'}).join('')+'<td></td><td></td><td></td><td></td></tr></table></div><p class="mu">Marks shown as % of each subject out-of. Total = sum of subject percentages. Position is by average %. Students are matched by class name and student name.</p>';
  $('mid').innerHTML=h}
 function midPdf(){if(!pdfOK())return;var c=MID.data&&MID.data[MID.cls];if(!c)return;var R=midRows(c),subs=R.subs,rows=R.rows;
- var d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});d.setFontSize(14);d.text(c.name+' - Midterm',14,14);
+ var d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});d.setFontSize(14);d.text(c.name+' - Midterm',14,14);d.setFontSize(9);d.text('Printed: '+dmy(Date.now()),250,14);
  d.autoTable({startY:20,styles:{fontSize:8},head:[['#','Student'].concat(subs,['Total','Average %','Grade','Pos'])],
   body:rows.map(function(r,i){return[i+1,r.n].concat(subs.map(function(n){return r.p[n]===undefined?'-':Math.round(r.p[n])}),[r.a===null?'-':Math.round(r.s*10)/10,r.a===null?'-':Math.round(r.a*10)/10,gr(r.a),r.pos||'-'])})});
  d.save('Midterm_'+c.name+'.pdf')}
@@ -1116,6 +1120,7 @@ function exp(){if(!DL){alert('File download is not available in this view.');ret
  var wb=XLSX.utils.book_new(),s=SB(),P=db.profile,used={},att=[['Class','Student','Present','Late','Absent','Rate %']];
  db.classes.forEach(function(c){var us=db.units[c.id+'|'+s.id]||[],t=stats(c,s);
   var rows=[['Teacher: '+P.name,'School: '+P.school,'Subject: '+s.name,P.term+' '+P.year],[],['No','Student'].concat(us.map(function(u){return catName(u.cat)+': '+u.name+' /'+u.max}),CATS.map(function(k){return k[1]+' avg %'}),['End Unit avg /'+s.eu,'End Term /'+s.et,'Total /'+t.max,'%','Grade','Position'])];
+  rows.push(['','Recording date'].concat(us.map(function(u){return recDate(c.id,s.id,u.id)}),CATS.map(function(){return''}),['',recDate(c.id,s.id,'ETR')]));
   t.rs.forEach(function(x,i){rows.push([i+1,x.st.name].concat(us.map(function(u){var v=db.m[c.id+'|'+s.id+'|'+x.st.id+'|'+u.id];return v===undefined?'':v}),CATS.map(function(k){return x.r.cp[k[0]]===undefined?'':Math.round(x.r.cp[k[0]])}),[rd(x.r.avg),x.r.et===null?'':x.r.et,rd(x.r.t),x.p===null?'':Math.round(x.p),x.g,x.pos||'']));
    var a=attStat(c.id,x.st.id);att.push([c.name,x.st.name,a.p,a.l,a.a,a.r===null?'':a.r])});
   var nm=c.name.replace(/[\\\/\?\*\[\]:]/g,'').slice(0,26)||'Class';if(used[nm])nm+=' '+(++used[nm]);else used[nm]=1;
