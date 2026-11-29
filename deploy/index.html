@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BYSAM.STMS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -79,10 +79,14 @@ nav#nav.open{transform:none}nav#nav button{text-align:left;width:100%;padding:11
 .zc{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800}.zok{background:rgba(32,96,61,.16);color:var(--ac)}.zno{background:rgba(179,38,30,.16);color:var(--bad)}
 .zm{height:5px;border-radius:99px;background:var(--bd);margin-top:3px;min-width:56px}.zm i{display:block;height:100%;border-radius:99px}
 details summary{cursor:pointer;color:var(--mu);font-size:13px;margin-top:8px}
-</style><style>/*hbfix*/#hb{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:44px;height:44px;background:#1f6b45!important;border:1px solid #0f3d27!important;border-radius:8px;cursor:pointer;padding:0}#hb i{display:block!important;width:24px;height:3px;background:#fff!important;border-radius:2px}</style><link rel="stylesheet" href="design.css"></head><body><main>
+</style><style>/*hbfix*/#hb{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:44px;height:44px;background:#1f6b45!important;border:1px solid #0f3d27!important;border-radius:8px;cursor:pointer;padding:0}#hb i{display:block!important;width:24px;height:3px;background:#fff!important;border-radius:2px}</style><link rel="stylesheet" href="design.css"></head><body>
+<main>
 <div class="flag"></div>
 <div class="top"><button id="hb" onclick="menu()" aria-label="Open menu" style="display:none"><i></i><i></i><i></i></button><h1>BYSAM.STMS</h1></div>
-<div class="row mu" id="ub"></div><nav id="nav"></nav><div id="ov" onclick="closeMenu()"></div><div id="v"></div>
+<div class="row mu" id="ub"></div>
+<nav id="nav"></nav>
+<div id="ov" onclick="closeMenu()"></div>
+<div id="v"></div>
 <p class="mu">Your data is saved online in your own account and is visible only to you. Use the Backup tab to keep an extra copy. <span id="ver">Version: 4 Nov 2026, build 20</span></p>
 </main>
 <script>
@@ -179,7 +183,7 @@ function cw(id){return db.cw&&db.cw[id]!==undefined?db.cw[id]:(id==='MT'?0:20)}
 function calc(cls,sb,sid){var us=db.units[cls+'|'+sb.id]||[],cp={},num=0,den=0;
  CATS.forEach(function(k){var t=0,n=0;us.forEach(function(u){if((u.cat||'EU')!==k[0])return;var v=db.m[cls+'|'+sb.id+'|'+sid+'|'+u.id];if(v!==undefined&&v!==''){t+=v/u.max;n++}});
   if(n){cp[k[0]]=t/n*100;num+=cw(k[0])*t/n;den+=cw(k[0])}});
- var avg=den?num/den*sb.eu:null;if(db.meth==='sum'){var sv=0,sm=0;us.forEach(function(u){var v=db.m[cls+'|'+sb.id+'|'+sid+'|'+u.id];if(v!==undefined&&v!==''){sv+=v;sm+=u.max}});avg=sm?sv/sm*sb.eu:null}var et=db.m[cls+'|'+sb.id+'|'+sid+'|ET'];et=(et===undefined||et==='')?null:et;
+ var avg=den?num/den*sb.eu:null;if(db.meth==='sum'){var sv=0,sm=0;us.forEach(function(u){var v=db.m[cls+'|'+sb.id+'|'+sid+'|'+u.id];if(v!==undefined&&v!==''){sv+=v;sm+=u.max}});avg=sm?sv/sm*sb.eu:null}var et=db.m[cls+'|'+sb.id+'|'+sid+'|ET'];et=(et===undefined||et==='')?null:et;var er=db.m[cls+'|'+sb.id+'|'+sid+'|ETR'];if(er!==undefined&&er!==''){et=Math.round(er/100*sb.et*100)/100}
  return{avg:avg,et:et,cp:cp,t:(avg===null&&et===null)?null:(avg||0)+(et||0)}}
 function f(x){return x===null?'–':(Math.round(x*10)/10)}
 function rd(x){return x===null?'':Math.round(x*10)/10}
@@ -192,20 +196,21 @@ function marks(){var c=C(),s=SB();if(!c||!s)return'<div class="card">Add a class
  CATS.forEach(function(k){tw+=cw(k[0])});
  var used=CATS.filter(function(k){return us.some(function(u){return(u.cat||'EU')===k[0]})});
  var shown=us.filter(function(u){return mc==='all'||(u.cat||'EU')===mc});
- var h=pick()+'<div class="card"><h2>'+esc(s.name)+' – '+s.periods+' periods/week, '+max+' marks</h2><p class="mu">Record every type of assessment below. Together they make the <b>End Unit</b> mark (/'+s.eu+'): each type is averaged, then the types are combined using the weights. Add the End Term mark (/'+s.et+') for the total. Types with no records are ignored.</p>';
+ var h=pick()+'<div class="card"><h2>'+esc(s.name)+' – '+s.periods+' periods/week, '+max+' marks</h2><p class="mu">Record every type of assessment below. Together they make the <b>End Unit</b> mark (/'+s.eu+'): each type is averaged, then the types are combined using the weights. Write the End Term mark out of 100: it is changed to /'+s.et+' automatically for the total. Types with no records are ignored.</p>';
  h+='<div class="row"><span class="mu">Weights:</span>'+CATS.map(function(k){return'<label class="mu">'+k[1]+' <input type="number" min="0" style="width:60px" value="'+cw(k[0])+'" onchange="setW(\''+k[0]+'\',this.value)">%</label>'}).join(' ')+'<span class="mu">(total '+tw+'%)</span><label class="mu">Method <select onchange="db.meth=this.value;save();go()"><option value="type"'+(db.meth==='sum'?'':' selected')+'>By type (weights)</option><option value="sum"'+(db.meth==='sum'?' selected':'')+'>Total marks</option></select></label></div>';
  h+='<div class="row">'+CATS.map(function(k){return'<button class="pri" onclick="addUnit(\''+k[0]+'\')">+ '+k[1]+'</button>'}).join(' ')+'</div>';
  h+='<div class="row"><span class="mu">Show columns:</span><button class="'+(mc==='all'?'on':'')+'" onclick="S.mcat=\'all\';go()">All</button>'+CATS.map(function(k){return'<button class="'+(mc===k[0]?'on':'')+'" onclick="S.mcat=\''+k[0]+'\';go()">'+SHORT[k[0]]+'</button>'}).join(' ')+'</div>';
  h+='<div class="row"><label class="mu">Export: <select id="mx"><option value="all">Full marks list (with End Unit, End Term, total)</option>'+used.map(function(k){return'<option value="'+k[0]+'">'+k[1]+' only (marks as recorded)</option>'}).join('')+'</select></label><button onclick="marksPdf($(\'mx\').value)">Export marks list (PDF)</button></div>';
+ h+=etCard(c,s);
  h+='<div class="sc"><table><tr><th class="stk">Student</th>';
  shown.forEach(function(u){h+='<th><span class="mu">'+esc(catName(u.cat))+'</span><br><input style="width:90px" value="'+esc(u.name)+'" onchange="unitF(\''+u.id+'\',\'name\',this.value)"><br>out of <input type="number" style="width:55px" value="'+u.max+'" onchange="unitF(\''+u.id+'\',\'max\',this.value)"><button class="x" onclick="delUnit(\''+u.id+'\')">&times;</button>'+(u.cat==='GP'?grpCtl(c,u):'')+'</th>'});
  used.forEach(function(k){h+='<th>'+SHORT[k[0]]+' avg %</th>'});
- h+='<th>End Unit /'+s.eu+'</th><th>End Term /'+s.et+'</th><th>Total /'+max+'</th><th>%</th><th>Grade</th></tr>';
+ h+='<th>End Unit /'+s.eu+'</th><th>End Term /100</th><th>End Term /'+s.et+'</th><th>Total /'+max+'</th><th>%</th><th>Grade</th></tr>';
  c.students.forEach(function(st,i){h+='<tr><td class="stk">'+(i+1)+'. '+esc(st.name)+(st.group?' <span class="mu">('+esc(st.group)+')</span>':'')+'</td>';
   shown.forEach(function(u){var v=db.m[mk(st.id,u.id)];h+='<td><input type="number" step="any" min="0" max="'+u.max+'" value="'+(v===undefined?'':v)+'" onchange="setM(\''+st.id+'\',\''+u.id+'\',this,'+u.max+')"></td>'});
   var r=calc(c.id,s,st.id),p=r.t===null?null:r.t/max*100;
   used.forEach(function(k){h+='<td id="k'+k[0]+st.id+'">'+(r.cp[k[0]]===undefined?'–':Math.round(r.cp[k[0]])+'%')+'</td>'});
-  h+='<td class="b" id="a'+st.id+'">'+f(r.avg)+'</td><td><input type="number" step="any" min="0" max="'+s.et+'" value="'+(r.et===null?'':r.et)+'" onchange="setM(\''+st.id+'\',\'ET\',this,'+s.et+')"></td><td class="b" id="t'+st.id+'">'+f(r.t)+'</td><td id="p'+st.id+'">'+(p===null?'–':Math.round(p)+'%')+'</td><td class="b" id="g'+st.id+'">'+gr(p)+'</td></tr>'});
+  h+='<td class="b" id="a'+st.id+'">'+f(r.avg)+'</td><td><input data-et="'+st.id+'" type="number" step="any" min="0" max="100" value="'+etRaw(st.id,s,r)+'" onchange="setET(\''+st.id+'\',this)"></td><td class="b" id="e'+st.id+'">'+f(r.et)+'</td><td class="b" id="t'+st.id+'">'+f(r.t)+'</td><td id="p'+st.id+'">'+(p===null?'–':Math.round(p)+'%')+'</td><td class="b" id="g'+st.id+'">'+gr(p)+'</td></tr>'});
  return h+'</table></div></div>'}
 function setGrp(id,v){var st=C().students.find(function(x){return x.id===id});st.group=v.trim();save()}
 function autoGrp(){var n=+$('gn').value;if(!(n>=1))return;C().students.forEach(function(s,i){s.group='Group '+(Math.floor(i/n)+1)});save();go()}
@@ -220,6 +225,17 @@ function addUnit(cat){var s=SB(),k=S.cls+'|'+S.sub;db.units[k]=db.units[k]||[];v
  db.units[k].push({id:uid(),cat:cat,name:SHORT[cat]+' '+n,max:cat==='EU'?s.eu:10});S.mcat=cat;save();go()}
 function unitF(id,k,v){var u=db.units[S.cls+'|'+S.sub].find(function(x){return x.id===id});u[k]=k==='max'?Math.max(1,+v||1):v;save();go()}
 function delUnit(id){if(!confirm('Delete this assessment and its marks?'))return;var k=S.cls+'|'+S.sub;db.units[k]=db.units[k].filter(function(u){return u.id!==id});save();go()}
+function etRaw(sid,s,r){var v=db.m[mk(sid,'ETR')];if(v!==undefined&&v!=='')return v;return(r.et===null||!s.et)?'':Math.round(r.et/s.et*1000)/10}
+function setET(sid,el){var v=el.value;if(v!==''){v=+v;if(v<0||v>100){alert('Mark must be between 0 and 100');el.value='';v=''}}
+ if(v===''){delete db.m[mk(sid,'ETR')];delete db.m[mk(sid,'ET')]}else{db.m[mk(sid,'ETR')]=v;delete db.m[mk(sid,'ET')]}
+ save();var s=SB(),r=calc(S.cls,s,sid),max=s.eu+s.et,p=r.t===null?null:r.t/max*100;
+ Array.prototype.forEach.call(document.querySelectorAll('input[data-et="'+sid+'"]'),function(i){if(i!==el)i.value=el.value});
+ var set=function(id,t){var e=$(id+sid);if(e)e.textContent=t};
+ set('e',f(r.et));set('x',f(r.et));set('y',f(r.t));set('a',f(r.avg));set('t',f(r.t));set('p',p===null?'–':Math.round(p)+'%');set('g',gr(p))}
+function etKey(ev,el){if(ev.key!=='Enter')return;ev.preventDefault();el.blur();var a=Array.prototype.slice.call(document.querySelectorAll('input.etin')),i=a.indexOf(el);if(a[i+1])a[i+1].focus()}
+function etCard(c,s){var h='<div class="card" style="border-color:var(--ac)"><h2>End Term – write the mark out of 100</h2><p class="mu">Write each student\u2019s End Term mark as it was marked (out of 100). It is changed to /'+s.et+' here only. Press Enter to go to the next student.</p><div class="sc"><table><tr><th>No</th><th>Student</th><th>End Term /100</th><th>End Term /'+s.et+'</th><th>Total /'+(s.eu+s.et)+'</th></tr>';
+ c.students.forEach(function(st,i){var r=calc(c.id,s,st.id);h+='<tr><td>'+(i+1)+'</td><td>'+esc(st.name)+'</td><td><input class="etin" data-et="'+st.id+'" type="number" step="any" min="0" max="100" value="'+etRaw(st.id,s,r)+'" onchange="setET(\''+st.id+'\',this)" onkeydown="etKey(event,this)"></td><td class="b" id="x'+st.id+'">'+f(r.et)+'</td><td class="b" id="y'+st.id+'">'+f(r.t)+'</td></tr>'});
+ return h+'</table></div></div>'}
 function setM(sid,u,el,mx){var v=el.value;if(v!==''){v=+v;if(v<0||v>mx){alert('Mark must be between 0 and '+mx);el.value='';v=''}}
  if(v==='')delete db.m[mk(sid,u)];else db.m[mk(sid,u)]=v;save();
  var s=SB(),r=calc(S.cls,s,sid),max=s.eu+s.et,p=r.t===null?null:r.t/max*100;
@@ -1028,4 +1044,5 @@ go();
   if(done)return;done=true;window.dispatchEvent(new Event('authchange'))
  }).catch(function(e){off(e)})})();
 </script>
+
 </body></html>
