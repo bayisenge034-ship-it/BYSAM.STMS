@@ -5,3 +5,6 @@ index_*.html
 *.download
 *.txt
 test.csv
+*.bak
+*.bak2
+out*.txt
