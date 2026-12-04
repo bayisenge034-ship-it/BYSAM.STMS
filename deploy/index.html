@@ -288,7 +288,7 @@ function renCls(){var c=C(),n=$('cn').value.trim();if(!n)return;c.name=n;if(/^[N
 function delCls(){var c=C();if(!c)return;if(!confirm('Delete class "'+c.name+'" with '+c.students.length+' student(s) and ALL its marks, attendance and notes? This cannot be undone.'))return;
  var id=c.id;[db.units,db.m,db.att,db.ntf].forEach(function(o){if(o)Object.keys(o).forEach(function(k){if(k.indexOf(id+'|')===0)delete o[k]})});
  db.classes=db.classes.filter(function(x){return x.id!==id});S.cls='';S.sid='';S.rid='';save();go()}
-function addStu(){var c=C();$('ns').value.split('\n').map(function(x){return x.trim()}).filter(Boolean).forEach(function(n){c.students.push({id:uid(),name:n})});save();go()}
+function addStu(){var c=C();if(!c)return;$("ns").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).forEach(function(t){var m=t.match(/^(.*?)[\s,;\t]+(\d{12})\s*$/);var nm=m?m[1].trim():t,nu=m?m[2]:"";var ex=c.students.find(function(s){return (nu&&s.info&&s.info.regno===nu)||s.name.toLowerCase()===nm.toLowerCase()});if(ex){if(nu){ex.info=ex.info||{};ex.info.regno=nu}return}c.students.push({id:uid(),name:nm,info:nu?{regno:nu}:{}})});$("ns").value="";save();go()}
 function delStu(id){var c=C();c.students=c.students.filter(function(s){return s.id!==id});save();go()}
 function sub(id,f,v){var s=db.subjects.find(function(x){return x.id===id});if(f==='name')s.name=v;else{v=Math.max(1,+v||1);s[f]=v;if(f==='periods'){s.eu=v*10;s.et=v*10}}save();go()}
 function addSub(){if(lockedT()){alert('Only Admin can add or remove subjects.');return}db.subjects.push({id:uid(),name:'New subject',periods:4,eu:40,et:40});save();go()}
