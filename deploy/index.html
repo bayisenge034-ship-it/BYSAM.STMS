@@ -293,7 +293,7 @@ function subjSel(x){var cur=(x.subjects||'').split(',').map(function(a){return a
 function subjChg(el){var d=el.closest('div[data-u]'),v=[].slice.call(d.querySelectorAll('input:checked')).map(function(i){return i.value}).join(', ');setSubj(d.getAttribute('data-u'),v)}
 async function setSubj(u,v){try{await cloud.setSubj(u,v);toast(v?'Assigned: '+v:'Assignment removed')}catch(e){alert('Could not save. In Supabase run once: alter table user_profiles add column subjects text;  ('+(e.message||e)+')')}}
 function toast(t){var e=document.createElement('div');e.textContent=t;e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#20603D;color:#fff;padding:10px 18px;border-radius:99px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.3)';document.body.appendChild(e);setTimeout(function(){e.remove()},2200)}
-function nav(){$('hb').style.display='flex';ASGload();var t=[['dash','Dashboard'],['prof','Profile'],['setup','Setup'],['stu','Students'],['marks','Marks'],['midt','Midterm'],['att','Attendance'],['ntf','Notify'],['ana','Analysis'],['mana','Midterm analysis'],['sup','Support'],['cert','Certificates'],['exm','Exams'],['dry','Class Diary'],['rep','Reports'],['ann','Annual report'],['bak','Backup']];
+function nav(){$('hb').style.display='flex';ASGload();var t=[['dash','Dashboard'],['prof','Profile'],['setup','Setup'],['stu','Students'],['marks','Marks'],['midt','Midterm'],['att','Attendance'],['ntf','Notify'],['ana','Analysis'],['mana','Midterm analysis'],['sup','Support'],['cert','Certificates'],['exm','Exams'],['asm','Assessments'],['dry','Class Diary'],['rep','Reports'],['ann','Annual report'],['bak','Backup']];
  if(window.cloud&&cloud.isAdmin){t.push(['cmb','Combined marks']);t.push(['adm','Admin'])}$('nav').innerHTML=t.map(function(x){return'<button class="'+(S.tab===x[0]?'on':'')+'" onclick="S.tab=\''+x[0]+'\';go()">'+x[1]+'</button>'}).join('')}
 /* TERMS AND ACADEMIC YEARS
    db.units, db.m, db.att, db.md hold the OPEN term only (db.cur = "year|Term n").
@@ -392,7 +392,7 @@ function go(){closeMenu();
  if(!db.profile)S.tab='prof';
  if(db.profile&&db.subjects.some(function(x){return x.id===db.profile.sub}))S.sub=db.profile.sub;else if(!SB())S.sub=db.subjects[0]?db.subjects[0].id:'';
  termSync();if(termNeedsAnswer()&&['marks','midt','att','rep','ana','mana','sup','cert','cmb','ntf'].indexOf(S.tab)>=0)S.tab='dash';
- nav();$('v').innerHTML=({ann:annTab,dash:dash,adm:adm,cmb:cmb,midt:midTab,mana:maTab,ntf:notify,prof:function(){return prof()+accCard()},setup:function(){return setup()+clsCard()},stu:stu,marks:marks,att:att,ana:ana,cert:cert,rep:repTab,bak:bak,exm:exm,dry:dry,sup:sup})[S.tab]();$('v').insertAdjacentHTML('afterbegin',termBar()+(S.tab==='marks'||S.tab==='midt'?dateBar():''));if(S.tab==='exm')exmLoad();if(S.tab==='ana')drawCharts();if(S.tab==='dash')drawDash()}
+ nav();$('v').innerHTML=({ann:annTab,dash:dash,adm:adm,cmb:cmb,midt:midTab,mana:maTab,ntf:notify,prof:function(){return prof()+accCard()},setup:function(){return setup()+clsCard()},stu:stu,marks:marks,att:att,ana:ana,cert:cert,rep:repTab,bak:bak,exm:exm,asm:function(){return window.BYAT?BYAT.html():''},dry:dry,sup:sup})[S.tab]();$('v').insertAdjacentHTML('afterbegin',termBar()+(S.tab==='marks'||S.tab==='midt'?dateBar():''));if(S.tab==='exm')exmLoad();if(S.tab==='asm'&&window.BYAT)BYAT.load();if(S.tab==='ana')drawCharts();if(S.tab==='dash')drawDash()}
 /* PROFILE */
 function prof(){var p=db.profile||{};
  return'<div class="card"><h2>'+(db.profile?'Teacher profile':'Register as a teacher')+'</h2><div class="row"><input id="pn" placeholder="Your full name" value="'+esc(p.name||S.pn||'')+'"><input id="ps" placeholder="School name" value="'+esc(p.school||'')+'"></div><div class="row"><label class="mu">Academic year <input id="py" style="width:130px" placeholder="2026-2027" value="'+esc(p.year||(new Date().getFullYear()+'-'+(new Date().getFullYear()+1)))+'"></label><select id="pt">'+['Term 1','Term 2','Term 3'].map(function(t){return'<option'+(p.term===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select><select id="psub"'+(asgList().length===1?' disabled':'')+'>'+opts(asgList().length?asgList():db.subjects,p.sub||S.sub)+'</select></div><p class="mu">'+(ASG?'Your subject(s) were assigned by Admin.':'Choose the subject you teach. You can add other subjects in Setup.')+'</p><button class="pri" onclick="saveProf()">Save &amp; continue</button></div>'}
@@ -1828,4 +1828,170 @@ function ctRemove(id){
 </script>
 <!--BYSAM-LIBDASH-END-->
 
-</body></html>
+<!--BYSAM-UNITAN-START-->
+<script>
+/* UNIT ANALYSIS: each assessment is linked to a book unit (u.topic); results are grouped by unit. */
+(function(){
+  function key(){return S.cls+'|'+S.sub}
+  function list(){return (db.units[key()]||[]).filter(function(u){return u.cat!=='MT'})}
+  function topicOf(u){if(u.topic!==undefined)return u.topic;var m=(u.cat||'EU')==='EU'&&/^End unit\s*(\d+)$/i.exec(u.name||'');return m?+m[1]:0}
+  function title(n){return (db.utl&&db.utl[key()+'|'+n])||''}
+  function canEdit(){return typeof lkOpenFor!=='function'||lkOpenFor(S.cls,S.sub)}
+  function analyse(c,us){
+    var rows=c.students.map(function(st){
+      var t=0,n=0;us.forEach(function(u){var v=db.m[key()+'|'+st.id+'|'+u.id];if(v!==undefined&&v!==''){t+=v/u.max;n++}});
+      return n?{name:st.name,p:t/n*100}:null}).filter(Boolean);
+    if(!rows.length)return null;
+    var sum=0,pass=0;rows.forEach(function(r){sum+=r.p;if(r.p>=50)pass++});
+    return{n:rows.length,avg:sum/rows.length,pass:pass/rows.length*100,
+      low:rows.filter(function(r){return r.p<50}).sort(function(a,b){return a.p-b.p})}
+  }
+  function pc(x){return (Math.round(x*10)/10)+'%'}
+  function advice(a){return a.avg<50?'Ongera wigishe iyi unit':a.avg<70?'Kora imyitozo yinyongera':'Byagenze neza'}
+  /* END TERM + CONTENT COVERAGE. Keep TERM dates the same as in the BYSAM-CAL banner. */
+  var TD={'2026-2027|Term 1':['2026-09-07','2026-12-18'],'2026-2027|Term 2':['2027-01-04','2027-04-02'],'2026-2027|Term 3':['2027-04-19','2027-07-02']};
+  var DAY=86400000;
+  function ms(d){return Date.parse(d+'T00:00:00Z')}
+  function iso(t){return new Date(t).toISOString().slice(0,10)}
+  function nice(t){var p=iso(t).split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+  function today(){return ms(new Date(Date.now()+2*3600000).toISOString().slice(0,10))}
+  function etCardU(c,s){
+    var h='<h3>3. End Term assessment</h3>',rows=c.students.map(function(st){var e=calc(c.id,s,st.id).et;return e===null?null:{name:st.name,p:e/s.et*100}}).filter(Boolean);
+    if(!rows.length)return h+'<p class="mu">Nta manota ya End Term arandikwa.</p>';
+    var sum=0,pass=0;rows.forEach(function(r){sum+=r.p;if(r.p>=50)pass++});
+    var low=rows.filter(function(r){return r.p<50}).sort(function(a,b){return a.p-b.p});
+    return h+'<p>Abakoze: <b>'+rows.length+' / '+c.students.length+'</b> · Impuzandengo: <b>'+pc(sum/rows.length)+'</b> · Abatsinze (50%+): <b>'+pc(pass/rows.length*100)+'</b></p>'+
+      (low.length?'<details><summary>'+low.length+' bari munsi ya 50%</summary>'+low.map(function(r){return esc(r.name)+' – '+pc(r.p)}).join('<br>')+'</details>':'<p class="mu">Nta n’umwe uri munsi ya 50%.</p>')
+  }
+  function plan(){
+    var k=db.cur+'|'+key(),p=(db.cov&&db.cov[k])||{},d=TD[db.cur];
+    return{from:p.from||1,to:p.to||0,done:p.done||[],weeks:p.weeks===undefined?2:p.weeks,tests:p.tests===undefined?3:p.tests,
+      start:d?d[0]:'',exam:p.exam||''}
+  }
+  function inp(label,f,type,val,dis){return'<label class="mu" style="display:inline-block;margin:0 12px 8px 0">'+label+'<br><input type="'+type+'" min="0" max="40" value="'+esc(val)+'" data-pf="'+f+'" onchange="uaPlan(this)"'+dis+'></label>'}
+  function covCard(dis){
+    var p=plan(),h='<h3>4. Aho ugeze wigisha n’icyo usabwa gukora</h3><div class="row">'+
+      inp('Unit ya mbere y’iki gihembwe','from','number',p.from,dis)+inp('Unit ya nyuma y’iki gihembwe','to','number',p.to||'',dis)+
+      inp('Exam itangira ku wa','exam','date',p.exam,dis)+inp('Ibyumweru byo gutegura abanyeshuri','weeks','number',p.weeks,dis)+inp('Umubare wa midterm z’imyitozo','tests','number',p.tests,dis)+'</div>';
+    if(!p.to||p.to<p.from||!p.exam)return h+'<p class="mu">Andika unit ya nyuma n’itariki ya exam kugira ngo ubone gahunda.</p>';
+    var all=[],i;for(i=p.from;i<=p.to;i++)all.push(i);
+    h+='<p>Kanda ku ma units warangije kwigisha:</p><div>'+all.map(function(n){return'<label style="display:inline-block;margin:0 12px 6px 0;white-space:nowrap"><input type="checkbox" data-pd="'+n+'"'+(p.done.indexOf(n)>=0?' checked':'')+' onchange="uaDone(this)"'+dis+'> Unit '+n+(title(n)?' – '+esc(title(n)):'')+'</label>'}).join('')+'</div>';
+    var left=all.filter(function(n){return p.done.indexOf(n)<0}),done=all.length-left.length,now=today(),exam=ms(p.exam),end=exam-p.weeks*7*DAY;
+    h+='<p><b>Warangije '+done+' / '+all.length+' ('+pc(done/all.length*100)+'). Hasigaye units '+left.length+'.</b></p>';
+    if(p.start&&end>ms(p.start)){var ex=Math.floor(all.length*Math.min(1,Math.max(0,(now-ms(p.start))/(end-ms(p.start)))));
+      h+='<p>Ugereranyije n’igihe gishize, wagombye kuba urangije units '+ex+': '+(done<ex?'<b style="color:#c62828">uri inyuma units '+(ex-done)+'.</b>':'<b style="color:#15803d">uri ku gihe.</b>')+'</p>'}
+    if(now>=exam)return h+'<p><b>Itariki ya exam yageze cyangwa yararenze.</b>'+(left.length?' Units zitarigishijwe: '+left.join(', ')+'. Zishyire muri gahunda y’igihembwe gikurikira.':'')+'</p>';
+    var from=now,to=end,late=false;if(left.length&&end-now<DAY){to=exam;late=true}
+    if(left.length){
+      var days=Math.max(1,Math.round((to-from)/DAY)),per=left.length/Math.max(1,days/7);
+      if(late)h+='<p style="color:#c62828"><b>Nta gihe cyihariye cyo gutegura abanyeshuri gisigaye.</b> Rangiza content mbere ya exam, imyitozo uyihuze n’amasomo.</p>';
+      h+='<p>Usabwa kwigisha <b>units '+(Math.ceil(per*10)/10)+' mu cyumweru</b> kugira ngo urangize bitarenze <b>'+nice(to)+'</b>.</p><div class="sc"><table><tr><th>Unit</th><th>Urangize bitarenze</th></tr>'+
+        left.map(function(n,j){return'<tr><td>Unit '+n+(title(n)?' – '+esc(title(n)):'')+'</td><td>'+nice(from+Math.ceil((j+1)*days/left.length)*DAY)+'</td></tr>'}).join('')+'</table></div>';
+    }else h+='<p style="color:#15803d"><b>Content yararangiye.</b> Koresha igihe gisigaye utegura abanyeshuri.</p>';
+    var a=Math.max(now,left.length?to:now),span=Math.round((exam-a)/DAY),nt=Math.min(p.tests,Math.max(0,span));
+    if(nt){h+='<p><b>Midterm z’imyitozo</b> (mbere ya exam yo ku wa '+nice(exam)+'):</p><ul>';
+      for(i=0;i<nt;i++)h+='<li>Imyitozo '+(i+1)+': '+nice(a+Math.floor(i*span/nt)*DAY)+'</li>';
+      h+='</ul><p class="mu">Nyuma ya buri myitozo, reba ku mbonerahamwe ya 2 units zikiri hasi, uzisubiremo.</p>'}
+    return h;
+  }
+  function savePlan(fn){if(!canEdit())return;var k=db.cur+'|'+key();db.cov=db.cov||{};var p=db.cov[k]=db.cov[k]||{};fn(p);save();redraw()}
+  window.uaPlan=function(el){savePlan(function(p){var f=el.getAttribute('data-pf');p[f]=f==='exam'?el.value:Math.min(40,Math.max(0,Math.floor(+el.value||0)))})};
+  window.uaDone=function(el){savePlan(function(p){var n=+el.getAttribute('data-pd');p.done=(p.done||[]).filter(function(x){return x!==n});if(el.checked)p.done.push(n)})};
+  function card(){
+    var c=C(),s=SB();if(!c||!s)return'';
+    var us=list(),dis=canEdit()?'':' disabled';
+    var h='<div class="card" id="unitan"><h2>Unit analysis – '+esc(c.name)+' – '+esc(s.name)+'</h2>';
+    var tail=etCardU(c,s)+covCard(dis)+'</div>';
+    if(!us.length)return h+'<p class="mu">Nta suzuma rirandikwa muri iri somo. Banza wandike amanota muri Marks.</p>'+tail;
+    h+='<p class="mu">Hitamo unit yo mu gitabo kuri buri suzuma. Unit iri munsi ya 50% igomba kongera kwigishwa.</p><div class="row"><button type="button" onclick="var f=document.getElementById(\'bl-fab\');if(f)f.click()">📚 Fungura Library</button></div>';
+    h+='<h3>1. Huza buri suzuma na unit</h3><div class="sc"><table><tr><th>Isuzuma</th><th>Unit</th></tr>';
+    us.forEach(function(u){var cur=topicOf(u),o='<option value="0">Hitamo…</option>';
+      for(var i=1;i<=Math.max(20,cur);i++)o+='<option value="'+i+'"'+(i===cur?' selected':'')+'>Unit '+i+'</option>';
+      h+='<tr><td>'+esc(u.name)+' (/'+esc(u.max)+')</td><td><select data-ua="'+esc(u.id)+'" onchange="uaTopic(this)"'+dis+'>'+o+'</select></td></tr>'});
+    h+='</table></div>';
+    var groups={};us.forEach(function(u){var n=topicOf(u);if(n)(groups[n]=groups[n]||[]).push(u)});
+    var ns=Object.keys(groups).map(Number).sort(function(a,b){return a-b});
+    h+='<h3>2. Uko abanyeshuri bitwaye kuri buri unit</h3>';
+    if(!ns.length)return h+'<p class="mu">Nta suzuma rirahuzwa na unit.</p>'+tail;
+    h+='<div class="sc"><table><tr><th>Unit</th><th>Umutwe wa unit</th><th>Abakoze</th><th>Impuzandengo</th><th>Abatsinze (50%+)</th><th>Inama</th><th>Abakeneye ubufasha</th></tr>';
+    ns.forEach(function(n){var a=analyse(c,groups[n]);
+      h+='<tr><td><b>Unit '+n+'</b></td><td><input data-ut="'+n+'" value="'+esc(title(n))+'" placeholder="Andika umutwe" onchange="uaTitle(this)"'+dis+'></td>';
+      if(!a){h+='<td>0</td><td>–</td><td>–</td><td class="mu">Nta manota</td><td>–</td></tr>';return}
+      h+='<td>'+a.n+' / '+c.students.length+'</td><td style="color:'+(a.avg<50?'#c62828':a.avg<70?'#b45309':'#15803d')+'"><b>'+pc(a.avg)+'</b></td><td>'+pc(a.pass)+'</td><td>'+advice(a)+'</td><td>'+
+        (a.low.length?'<details><summary>'+a.low.length+' abanyeshuri</summary>'+a.low.map(function(r){return esc(r.name)+' – '+pc(r.p)}).join('<br>')+'</details>':'Nta n’umwe')+'</td></tr>'});
+    return h+'</table></div>'+tail;
+  }
+  function redraw(){var e=document.getElementById('unitan');if(e)e.outerHTML=card()}
+  window.uaTopic=function(el){if(!canEdit())return;var u=list().find(function(x){return x.id===el.getAttribute('data-ua')});if(!u)return;u.topic=+el.value;save();redraw()};
+  window.uaTitle=function(el){if(!canEdit())return;db.utl=db.utl||{};db.utl[key()+'|'+el.getAttribute('data-ut')]=el.value.trim();save()};
+  var f=go;go=function(){var r=f.apply(this,arguments);if(S.tab==='ana'&&db){var v=document.getElementById('v'),h=card();if(v&&h&&!document.getElementById('unitan'))v.insertAdjacentHTML('beforeend',h)}return r};
+})();
+</script>
+<!--BYSAM-UNITAN-END-->
+
+<!--BYSAM-STUDENT-START-->
+<style>body.stu-mode #bl-fab,body.stu-mode #bl-dash{display:none!important}@media print{body.stu-print *{visibility:hidden}body.stu-print #stu-slips,body.stu-print #stu-slips *{visibility:visible}body.stu-print #stu-slips{position:absolute;left:0;top:0;width:100%}}#stu-slips .slip{border:1px dashed #888;padding:8px 12px;margin:6px 0;break-inside:avoid}</style>
+<script>
+/* STUDENT NUMBERS AND STUDENT LOGIN. Server rules are in students_setup.sql. */
+(function(){
+  var KEY_='stmsStuToken',ISS={},ME=null,loading=false;
+  function el(i){return document.getElementById(i)}
+  function tok(v){try{if(v===undefined)return sessionStorage.getItem(KEY_);if(v)sessionStorage.setItem(KEY_,v);else sessionStorage.removeItem(KEY_)}catch(e){}return v}
+  function isStu(){return location.hash==='#student'}
+  function setupMsg(e){var m=(e&&e.message)||String(e);return /function|schema cache|not find/i.test(m)?'Banza ukore students_setup.sql muri Supabase.':m}
+  function page(h){el('nav').innerHTML='';el('hb').style.display='none';el('ub').innerHTML='';el('v').innerHTML=h}
+  function loginForm(msg){page('<div class="card"><h2>🎓 Injira nk’umunyeshuri</h2><form onsubmit="stuLogin();return false" class="fg" style="max-width:420px"><label class="mu">Nimero y’umunyeshuri<br><input id="stu_c" placeholder="BY26-000000" autocapitalize="characters" autocomplete="username"></label><label class="mu">PIN (imibare 6)<br><input id="stu_p" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label><div><button class="pri" type="submit">Injira</button></div><p id="stu_m" class="bad">'+esc(msg||'')+'</p></form><p><button onclick="stuBack()">Ndi umwarimu</button></p></div>')}
+  function home(){page('<div class="card"><h2>Murakaza neza, '+esc(ME.name)+'</h2><p>Class: <b>'+esc(ME['class']||'–')+'</b><br>Nimero: <b>'+esc(ME.code)+'</b></p><p class="mu">Imyitozo n’amanota yawe bizagaragara hano nibimara gutegurwa.</p><p><button class="pri" onclick="stuAssess()">📝 Ibizamini</button></p><button class="pri" onclick="stuLogout()">Sohoka</button></div>')}
+  function studentPage(){
+    if(!sbCfg()){page('<div class="card bad">Ntibishoboye guhuza. Reba internet, wongere ufungure paji.</div>');return}
+    if(ME)return home();
+    if(!tok())return loginForm();
+    if(loading)return;loading=true;page('<div class="card">Loading…</div>');
+    sbClient().rpc('student_me',{p_token:tok()}).then(function(r){loading=false;if(!isStu())return;if(r.error||!r.data){tok(null);loginForm()}else{ME=r.data;home()}},function(){loading=false;loginForm('Reba internet, wongere ugerageze.')})
+  }
+  window.stuLogin=async function(){
+    var c=el('stu_c').value.trim(),p=el('stu_p').value.trim(),m=el('stu_m');
+    if(!c||!p){m.textContent='Andika nimero na PIN.';return}
+    m.textContent='Tegereza…';
+    try{var r=await sbClient().rpc('student_login',{p_code:c,p_pin:p});if(r.error)throw r.error;
+      if(!r.data.ok){m.textContent=r.data.why==='locked'?'Wagerageje kenshi. Tegereza iminota 15.':'Nimero cyangwa PIN si byo.';return}
+      tok(r.data.token);var q=await sbClient().rpc('student_me',{p_token:r.data.token});if(q.error||!q.data)throw q.error||new Error('Ongera ugerageze.');ME=q.data;home()
+    }catch(e){m.textContent=setupMsg(e)}
+  };
+  window.stuAssess=function(){BYA.student({sb:sbClient,token:tok,render:page,back:home})};window.stuLogout=function(){var t=tok();tok(null);ME=null;if(t)sbClient().rpc('student_logout',{p_token:t}).then(function(){},function(){});loginForm()};
+  window.stuBack=function(){location.hash='';location.reload()};
+
+  function teacherCard(){
+    var c=C();if(!c)return'';var d=ISS[c.id];
+    var h='<div class="card" id="stu-card"><h2>🎓 Nimero z’abanyeshuri – '+esc(c.name)+'</h2><p class="mu">Buri munyeshuri ahabwa nimero na PIN yo kwinjiriraho. PIN igaragara rimwe gusa igihe ikozwe: yicape ako kanya.</p><div class="row"><button class="pri" onclick="stuIssue()">Tanga / erekana nimero</button>'+(d?'<button onclick="stuPrint()">Capa</button>':'')+'</div><p id="stu_tm" class="bad"></p>';
+    if(d)h+='<div id="stu-slips">'+d.map(function(x,i){return'<div class="slip"><b>'+esc(x.name)+'</b> · '+esc(c.name)+'<br>Nimero: <b>'+esc(x.code)+'</b> · PIN: <b>'+(x.pin?esc(x.pin):'(yatanzwe mbere)')+'</b> '+(x.pin?'':'<button type="button" onclick="stuReset('+i+')">PIN nshya</button>')+'<br><small>'+esc(location.host)+' → Injira nk’umunyeshuri</small></div>'}).join('')+'</div>';
+    return h+'</div>'
+  }
+  function redraw(){var e=el('stu-card');if(e)e.outerHTML=teacherCard()}
+  window.stuIssue=async function(){
+    var c=C();if(!c)return;var m=el('stu_tm');
+    if(!c.students.length){m.textContent='Iyi class nta banyeshuri ifite.';return}
+    m.textContent='Tegereza…';
+    try{var r=await sbClient().rpc('staff_issue_students',{p_class:c.name,p_students:c.students.map(function(s){return{ref:s.id,name:s.name,regno:(s.info&&s.info.regno)||''}})});if(r.error)throw r.error;
+      var old={};(ISS[c.id]||[]).forEach(function(x){if(x.pin)old[x.code]=x.pin});r.data.forEach(function(x){x.pin=x.pin||old[x.code]||null});ISS[c.id]=r.data;redraw()
+    }catch(e){m.textContent=setupMsg(e)}
+  };
+  window.stuReset=async function(i){var c=C(),x=ISS[c.id][i];if(!confirm('Guha '+x.name+' PIN nshya? Iya kera ntizongera gukora.'))return;
+    var r=await sbClient().rpc('staff_reset_pin',{p_code:x.code});if(r.error){el('stu_tm').textContent=/NOT_ALLOWED/.test(r.error.message)?'Uyu munyeshuri yanditswe n’undi mwarimu. Saba uwo mwarimu cyangwa admin.':setupMsg(r.error);return}x.pin=r.data;redraw()};
+  window.stuPrint=function(){document.body.classList.add('stu-print');window.print();document.body.classList.remove('stu-print')};
+
+  var f=go;go=function(){
+    document.body.classList.toggle('stu-mode',isStu());
+    if(isStu())return studentPage();
+    var r=f.apply(this,arguments),v=el('v');
+    if(AUTH==='sbauth'||AUTH==='lout')v.insertAdjacentHTML('afterbegin','<div class="card"><button class="pri" onclick="location.hash=\'student\'">🎓 Injira nk’umunyeshuri (Login as student)</button></div>');
+    if(AUTH==='in'&&S.tab==='stu'&&db&&!el('stu-card'))v.insertAdjacentHTML('beforeend',teacherCard());
+    return r
+  };
+  window.addEventListener('hashchange',function(){if(isStu())go()});
+  if(isStu())go();
+})();
+</script>
+<!--BYSAM-STUDENT-END-->
+
+<script src="assess.js"></script><script src="assess-teacher.js"></script></body></html>
