@@ -1,5 +1,5 @@
 (function(){
-var T={qs:[],as:[],cnt:{},view:'q',att:[],names:{},imp:[],gb:null};
+var T={qs:[],as:[],cnt:{},view:'q',att:[],names:{},imp:[],gb:null,newImg:null};
 var KL={quiz:'Quiz',formative:'Formative Assessment',end_unit:'End Unit Assessment',midterm:'Midterm Test',homework:'Homework',classwork:'Classwork',groupwork:'Groupwork',project:'Project',assessment:'Assessment'};
 var LVM={easy:1,medium:2,hard:3};
 function g(i){return document.getElementById(i)}
@@ -11,6 +11,67 @@ function box(h){var b=g('asm-box');if(b)b.innerHTML=h}
 function iso(x){return x?new Date(x).toISOString():null}
 function tf(x){x=String(x||'').trim().toLowerCase();if(/^(true|t|ukuri|yes|1)$/.test(x))return'true';if(/^(false|f|ikinyoma|no|0)$/.test(x))return'false';return''}
 function err(e){box('<p><b>Error:</b> '+esc(e&&e.message||e)+'</p><button onclick="BYAT.load()">Try again</button>')}
+
+/* ---------- IMAGES / GRAPHS ---------- */
+var BUCKET='question-images';
+function imgTag(u,w){
+  return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="Question image" style="display:block;max-width:'+(w||240)+'px;max-height:180px;margin:4px 0;border:1px solid #ddd;border-radius:6px"></a>':'';
+}
+function imgPath(u){
+  var m=String(u||'').split('/'+BUCKET+'/');
+  return m.length>1?decodeURIComponent(m[1].split('?')[0]):'';
+}
+function rmFile(u){
+  var p=imgPath(u);
+  if(p)sb().storage.from(BUCKET).remove([p]).then(function(){},function(){});
+}
+function upImg(f){
+  if(!f)return Promise.reject(new Error('No file chosen.'));
+  if(!/^image\//.test(f.type))return Promise.reject(new Error('Choose an image file (PNG, JPG, WEBP or GIF).'));
+  if(f.size>5*1024*1024)return Promise.reject(new Error('Image is too large. Maximum is 5 MB.'));
+  var ext=((f.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,''))||'png';
+  var path=(cn().replace(/[^A-Za-z0-9]+/g,'_')||'class')+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+  return sb().storage.from(BUCKET).upload(path,f,{contentType:f.type,cacheControl:'3600'}).then(function(r){
+    if(r.error)throw r.error;
+    return sb().storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  });
+}
+function pickImg(inp){
+  var f=inp.files&&inp.files[0],s=g('q_is');if(!f)return;
+  s.textContent='Uploading image…';
+  upImg(f).then(function(u){
+    if(T.newImg&&T.newImg!==u)rmFile(T.newImg);
+    T.newImg=u;
+    g('q_ip').innerHTML=imgTag(u,200)+'<button onclick="BYAT.clrImg()">Remove image</button>';
+    s.textContent='Image ready.';
+  }).catch(function(e){s.textContent='Error: '+(e&&e.message||e)});
+}
+function clrImg(){
+  if(T.newImg)rmFile(T.newImg);
+  T.newImg=null;
+  var p=g('q_ip'),s=g('q_is'),f=g('q_img');
+  if(p)p.innerHTML='';if(s)s.textContent='';if(f)f.value='';
+}
+function setImg(id,inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  var q=T.qs.filter(function(x){return x.id===id})[0],old=q&&q.image_url;
+  upImg(f).then(function(u){
+    return sb().from('assessment_questions').update({image_url:u}).eq('id',id).then(function(r){
+      if(r.error){rmFile(u);throw r.error}
+      if(old)rmFile(old);
+      load();
+    });
+  }).catch(function(e){alert('Error: '+(e&&e.message||e))});
+}
+function rmImg(id){
+  if(!confirm('Remove the image from this question?'))return;
+  var q=T.qs.filter(function(x){return x.id===id})[0],old=q&&q.image_url;
+  sb().from('assessment_questions').update({image_url:null}).eq('id',id).then(function(r){
+    if(r.error){alert('Error: '+r.error.message);return}
+    if(old)rmFile(old);
+    load();
+  });
+}
 
 function html(){
   var h='<div class="card"><h2>📝 Assessments</h2>'+(window.pick?window.pick():'');
@@ -37,7 +98,10 @@ function load(){
     draw();
   }).catch(err);
 }
-function v(w){T.view=w;draw()}
+function v(w){
+  if(T.newImg){rmFile(T.newImg);T.newImg=null}
+  T.view=w;draw();
+}
 function draw(){
   if(!g('asm-box'))return;
   if(T.view==='q')qView();else if(T.view==='a')aView();else if(T.view==='na')naView();else if(T.view==='g')gbView();
@@ -47,6 +111,7 @@ function draw(){
 function qForm(){
   return '<div class="row"><input id="q_u" placeholder="Unit (e.g. Unit 4)"><select id="q_l" onchange="BYAT.lvl()"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select><select id="q_t" onchange="BYAT.qt()"><option value="mcq">Multiple choice (A-D)</option><option value="truefalse">True / False</option><option value="fill">Fill in the blank</option><option value="open">Written answer (open)</option></select><input id="q_m" type="number" step="0.5" min="0" value="1" style="width:80px" title="Marks"></div>'
    +'<textarea id="q_q" rows="3" placeholder="Question" style="width:100%"></textarea>'
+   +'<div class="row"><label class="mu">🖼 Image or graph (optional, max 5 MB) <input type="file" id="q_img" accept="image/*" onchange="BYAT.pickImg(this)"></label> <span id="q_is" class="mu"></span></div><div id="q_ip"></div>'
    +'<div id="q_o"><input id="q_a" placeholder="Option A"> <input id="q_b" placeholder="Option B"> <input id="q_c" placeholder="Option C"> <input id="q_d" placeholder="Option D"></div>'
    +'<div class="row"><input id="q_k" placeholder="Correct answer: A/B/C/D"><input id="q_bk" placeholder="Library book (optional)"></div>'
    +'<textarea id="q_e" rows="2" placeholder="Explanation shown after submission (optional)" style="width:100%"></textarea>'
@@ -54,12 +119,17 @@ function qForm(){
 }
 function qView(){
   var h='<h3>Add a question</h3>'+qForm();
-  h+='<h3>Upload questions (CSV)</h3><p class="mu">Columns: class, unit, level, type, question, A, B, C, D, correct, marks, explanation, book. Types: mcq, truefalse, fill, open. For fill, separate accepted answers with |. In Excel use Save As, then CSV.</p>';
+  h+='<h3>Upload questions (CSV)</h3><p class="mu">Columns: class, unit, level, type, question, A, B, C, D, correct, marks, explanation, book. Types: mcq, truefalse, fill, open. For fill, separate accepted answers with |. In Excel use Save As, then CSV. To attach pictures later, use the Add image button on each question below.</p>';
   h+='<button onclick="BYAT.tpl()">Download template</button> <input type="file" id="aq_f" accept=".csv,text/csv,text/plain" onchange="BYAT.csv(this)"><div id="aq_p"></div>';
   h+='<h3>Questions for '+esc(cn())+' ('+T.qs.length+')</h3>';
   if(!T.qs.length)h+='<p class="mu">No questions yet.</p>';
   T.qs.forEach(function(q){
-    h+='<div style="border-top:1px solid #ddd;padding:6px 0"><span class="mu">'+esc(q.unit)+' · '+esc(q.level)+' · '+esc(q.qtype)+' · '+q.marks+' marks</span><br>'+esc(q.question.slice(0,180))+' <button onclick="BYAT.delQ(\''+q.id+'\')">Delete</button></div>';
+    h+='<div style="border-top:1px solid #ddd;padding:6px 0"><span class="mu">'+esc(q.unit)+' · '+esc(q.level)+' · '+esc(q.qtype)+' · '+q.marks+' marks'+(q.image_url?' · 🖼':'')+'</span><br>'+esc(q.question.slice(0,180))
+      +imgTag(q.image_url,200)
+      +' <button onclick="BYAT.delQ(\''+q.id+'\')">Delete</button> '
+      +'<label class="mu" style="cursor:pointer">'+(q.image_url?'🔄 Change image':'🖼 Add image')+' <input type="file" accept="image/*" style="display:none" onchange="BYAT.setImg(\''+q.id+'\',this)"></label>'
+      +(q.image_url?' <button onclick="BYAT.rmImg(\''+q.id+'\')">Remove image</button>':'')
+      +'</div>';
   });
   box(h);
 }
@@ -78,7 +148,7 @@ function buildQ(o,rowNo){
   var m=parseFloat(o.marks);if(isNaN(m)||m<0)m=LVM[l]||1;
   var r={class_name:o.cls||cn(),unit:o.unit,level:l,qtype:t,book_ref:o.book||null,question:o.question,
     option_a:o.a||null,option_b:o.b||null,option_c:o.c||null,option_d:o.d||null,
-    correct_answer:null,model_answer:null,marks:m,explanation:o.explanation||null};
+    correct_answer:null,model_answer:null,marks:m,explanation:o.explanation||null,image_url:o.image||null};
   if(t==='mcq'){var k=(o.correct||'').toUpperCase();if(!/^[ABCD]$/.test(k))e.push('correct must be A, B, C or D');else if(!r['option_'+k.toLowerCase()])e.push('option '+k+' is empty');if(!r.option_a||!r.option_b)e.push('at least A and B are required');r.correct_answer=k}
   else if(t==='truefalse'){var x=tf(o.correct);if(!x)e.push('correct must be true or false');r.correct_answer=x}
   else if(t==='fill'){if(!o.correct)e.push('correct answer is missing');r.correct_answer=o.correct||null}
@@ -86,19 +156,22 @@ function buildQ(o,rowNo){
   return {row:r,errors:e,line:rowNo};
 }
 function saveQ(){
-  var o={unit:val('q_u'),level:val('q_l'),type:val('q_t'),question:val('q_q'),a:val('q_a'),b:val('q_b'),c:val('q_c'),d:val('q_d'),correct:val('q_k'),marks:val('q_m'),explanation:val('q_e'),book:val('q_bk')};
+  var o={unit:val('q_u'),level:val('q_l'),type:val('q_t'),question:val('q_q'),a:val('q_a'),b:val('q_b'),c:val('q_c'),d:val('q_d'),correct:val('q_k'),marks:val('q_m'),explanation:val('q_e'),book:val('q_bk'),image:T.newImg};
   var b=buildQ(o,0),s=g('q_s');
   if(b.errors.length){s.textContent=b.errors.join('; ');return}
   s.textContent='Saving…';
   sb().from('assessment_questions').insert(b.row).then(function(r){
     if(r.error){s.textContent='Error: '+r.error.message;return}
+    T.newImg=null;
     load();
   });
 }
 function delQ(id){
   if(!confirm('Delete this question?'))return;
+  var q=T.qs.filter(function(x){return x.id===id})[0],old=q&&q.image_url;
   sb().from('assessment_questions').delete().eq('id',id).then(function(r){
     if(r.error){alert(/foreign|violates/i.test(r.error.message)?'This question is used in an assessment. Remove it from the assessment or delete the assessment first.':'Error: '+r.error.message);return}
+    if(old)rmFile(old);
     load();
   });
 }
@@ -132,7 +205,7 @@ function csv(inp){
     var ok=[],bad=[];
     rows.forEach(function(r,i){
       var o={};h.forEach(function(k,j){o[k]=String(r[j]==null?'':r[j]).trim()});
-      var b=buildQ({cls:o['class'],unit:o.unit,level:o.level,type:o.type,question:o.question,a:o.a,b:o.b,c:o.c,d:o.d,correct:o.correct,marks:o.marks,explanation:o.explanation,book:o.book},i+2);
+      var b=buildQ({cls:o['class'],unit:o.unit,level:o.level,type:o.type,question:o.question,a:o.a,b:o.b,c:o.c,d:o.d,correct:o.correct,marks:o.marks,explanation:o.explanation,book:o.book,image:o.image_url||''},i+2);
       if(b.errors.length)bad.push('Row '+b.line+': '+b.errors.join('; '));else ok.push(b.row);
     });
     T.imp=ok;
@@ -161,16 +234,26 @@ function aView(){
   var h='<h3>Assessments for '+esc(cn())+'</h3>';
   if(!T.as.length)h+='<p class="mu">No assessments yet.</p>';
   T.as.forEach(function(a){
-    h+='<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><b>'+esc(a.title)+'</b> <span class="mu">('+esc(KL[a.kind]||a.kind)+(a.unit?' · '+esc(a.unit):'')+(a.level?' · '+a.level:'')+')</span><br>';
+    h+='<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><b>'+esc(a.title)+'</b> <span class="mu">('+esc(KL[a.kind]||a.kind)+(a.unit?' · '+esc(a.unit):'')+' · '+(a.level?a.level:'Mixed')+')</span><br>';
     h+='<span class="mu">Questions: '+(T.cnt[a.id]||0)+' · Pass mark: '+a.pass_percent+'% · Attempts: '+a.max_attempts+(a.total_marks?' · Out of: '+a.total_marks:'')+(a.duration_minutes?' · '+a.duration_minutes+' min':'')+(a.due_at?' · Due: '+esc(new Date(a.due_at).toLocaleString()):'')+'</span><br>';
     h+=(a.published?'✅ Published (students can see it)':'⏸ Not published')+'<br>';
-    h+='<button onclick="BYAT.pub(\''+a.id+'\','+(!a.published)+')">'+(a.published?'Unpublish':'Publish')+'</button> <button onclick="BYAT.res(\''+a.id+'\')">Results</button> <button onclick="BYAT.delA(\''+a.id+'\')">Delete</button></div>';
+    h+='<button onclick="BYAT.pub(\''+a.id+'\','+(!a.published)+')">'+(a.published?'Unpublish':'Publish')+'</button> <button onclick="BYAT.share(\''+a.id+'\')">Share</button> <button onclick="BYAT.res(\''+a.id+'\')">Results</button> <button onclick="BYAT.delA(\''+a.id+'\')">Delete</button></div>';
   });
   box(h);
 }
 function pub(id,on){
   if(on&&!(T.cnt[id]>0)){alert('This assessment has no questions.');return}
   sb().from('assessments').update({published:on}).eq('id',id).then(function(r){if(r.error)alert('Error: '+r.error.message);load()});
+}
+function share(id){
+  var a=T.as.filter(function(x){return x.id===id})[0];if(!a)return;
+  if(!a.published){alert('Publish it first, then share.');return}
+  var msg=a.title+' ('+(KL[a.kind]||a.kind)+') - '+cn()+'\nOpen: '+location.origin+location.pathname
+    +'\nLog in with your student number and open Assessments.'
+    +(a.due_at?'\nDue: '+new Date(a.due_at).toLocaleString():'');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(msg).then(function(){alert('Copied. Paste it in WhatsApp or a notice.')},function(){prompt('Copy this:',msg)});
+  }else prompt('Copy this:',msg);
 }
 function delA(id){
   if(!confirm('Delete this assessment and ALL student results for it?'))return;
@@ -181,29 +264,34 @@ function naView(){
   var h='<h3>New assessment</h3>';
   if(!T.qs.length){box(h+'<p class="mu">Add or upload questions first (Questions tab).</p>');return}
   h+='<div class="row"><input id="a_t" placeholder="Title (e.g. Quiz 1)"><select id="a_k">'+Object.keys(KL).filter(function(k){return k!=='assessment'}).map(function(k){return'<option value="'+k+'">'+KL[k]+'</option>'}).join('')+'</select></div>';
-  h+='<div class="row"><select id="a_u" onchange="BYAT.refPick()">'+units.map(function(u){return'<option>'+esc(u)+'</option>'}).join('')+'</select><select id="a_l" onchange="BYAT.refPick()"><option value="">All levels</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>';
+  h+='<p><b>Units</b> <span class="mu">(tick one or more)</span> <a href="#" onclick="BYAT.allU(true);return false">Select all</a> · <a href="#" onclick="BYAT.allU(false);return false">Clear</a></p>';
+  h+='<div class="row" id="a_us">'+units.map(function(u,i){return'<label style="margin-right:12px"><input type="checkbox" class="a_ub" value="'+esc(u)+'"'+(i===0?' checked':'')+' onchange="BYAT.refPick()"> '+esc(u)+'</label>'}).join('')+'</div>';
+  h+='<div class="row"><select id="a_l" onchange="BYAT.refPick()"><option value="">Mixed (easy + medium + hard)</option><option value="easy">Easy only</option><option value="medium">Medium only</option><option value="hard">Hard only</option></select></div>';
   h+='<div class="row"><label class="mu">Pass mark % <input id="a_p" type="number" value="50" style="width:70px"></label><label class="mu">Attempts <input id="a_n" type="number" value="3" min="1" style="width:60px"></label><label class="mu">Total marks (blank = sum of questions) <input id="a_tm" type="number" style="width:80px"></label></div>';
   h+='<div class="row"><select id="a_sp"><option value="best">Record best score</option><option value="latest">Record latest score</option></select><label class="mu">Time limit in minutes (blank = none) <input id="a_d" type="number" style="width:80px"></label></div>';
   h+='<div class="row"><label class="mu">Opens <input id="a_o" type="datetime-local"></label><label class="mu">Due <input id="a_e" type="datetime-local"></label></div>';
   h+='<p><b>Select questions:</b></p><div id="a_qs"></div>';
-  h+='<p><label><input type="checkbox" id="a_pub"> Publish now (students can see it)</label></p>';
-  h+='<p><button class="pri" onclick="BYAT.saveA()">Save assessment</button> <span id="a_s" class="mu"></span></p>';
+  h+='<p><button onclick="BYAT.saveA(false)">💾 Save only</button> <button class="pri" onclick="BYAT.saveA(true)">🚀 Save and Publish</button> <span id="a_s" class="mu"></span></p>';
   box(h);refPick();
 }
+function selU(){return [].slice.call(document.querySelectorAll('.a_ub')).filter(function(c){return c.checked}).map(function(c){return c.value})}
+function allU(on){[].slice.call(document.querySelectorAll('.a_ub')).forEach(function(c){c.checked=on});refPick()}
 function refPick(){
-  var u=val('a_u'),l=val('a_l'),el=g('a_qs');if(!el)return;
-  var qs=T.qs.filter(function(q){return q.unit===u&&(!l||q.level===l)});
-  if(!qs.length){el.innerHTML='<p class="mu">No questions for this unit and level.</p>';return}
-  el.innerHTML=qs.map(function(q){return'<label style="display:block;margin:3px 0"><input type="checkbox" class="a_cb" value="'+q.id+'" checked> <span class="mu">['+q.level+' · '+q.qtype+' · '+q.marks+']</span> '+esc(q.question.slice(0,120))+'</label>'}).join('');
+  var us=selU(),l=val('a_l'),el=g('a_qs');if(!el)return;
+  if(!us.length){el.innerHTML='<p class="mu">Tick at least one unit.</p>';return}
+  var qs=T.qs.filter(function(q){return us.indexOf(q.unit)>=0&&(!l||q.level===l)});
+  if(!qs.length){el.innerHTML='<p class="mu">No questions for the selected unit(s) and level.</p>';return}
+  el.innerHTML='<p class="mu">'+qs.length+' questions available</p>'+qs.map(function(q){return'<label style="display:block;margin:3px 0"><input type="checkbox" class="a_cb" value="'+q.id+'" checked> <span class="mu">['+esc(q.unit)+' · '+q.level+' · '+q.qtype+' · '+q.marks+(q.image_url?' · 🖼':'')+']</span> '+esc(q.question.slice(0,120))+'</label>'}).join('');
 }
-function saveA(){
+function saveA(publish){
   var s=g('a_s'),ids=[].slice.call(document.querySelectorAll('.a_cb')).filter(function(c){return c.checked}).map(function(c){return c.value});
   if(!val('a_t')){s.textContent='Enter a title.';return}
+  if(!selU().length){s.textContent='Tick at least one unit.';return}
   if(!ids.length){s.textContent='Select at least one question.';return}
-  var row={title:val('a_t'),kind:val('a_k'),class_name:cn(),unit:val('a_u'),level:val('a_l')||null,
+  var row={title:val('a_t'),kind:val('a_k'),class_name:cn(),unit:selU().join(', '),level:val('a_l')||null,
     pass_percent:parseFloat(val('a_p'))||50,max_attempts:parseInt(val('a_n'),10)||3,score_policy:val('a_sp'),
     total_marks:val('a_tm')?parseFloat(val('a_tm')):null,duration_minutes:val('a_d')?parseInt(val('a_d'),10):null,
-    opens_at:iso(val('a_o')),due_at:iso(val('a_e')),published:!!(g('a_pub')&&g('a_pub').checked)};
+    opens_at:iso(val('a_o')),due_at:iso(val('a_e')),published:!!publish};
   s.textContent='Saving…';
   sb().from('assessments').insert(row).select('id').single().then(function(r){
     if(r.error)throw r.error;
@@ -247,7 +335,7 @@ function grade(attId){
   var h='<h3>Mark: '+esc(T.names[t.student_id]||('ID '+t.student_id))+'</h3><button onclick="BYAT.res(\''+T.aid+'\')">← Back</button>';
   (t.marks_detail||[]).filter(function(d){return d.type==='open'}).forEach(function(d,i){
     var q=qm[d.question_id]||{};
-    h+='<div style="border-top:1px solid #ddd;padding:8px 0"><b>'+(i+1)+'.</b> '+esc(q.question||'(question deleted)')+'<br><span class="mu">Student answer:</span><br><div style="background:#f6f6f6;padding:6px;white-space:pre-wrap">'+esc(d.answer||'—')+'</div>';
+    h+='<div style="border-top:1px solid #ddd;padding:8px 0"><b>'+(i+1)+'.</b> '+esc(q.question||'(question deleted)')+imgTag(q.image_url,260)+'<br><span class="mu">Student answer:</span><br><div style="background:#f6f6f6;padding:6px;white-space:pre-wrap">'+esc(d.answer||'—')+'</div>';
     if(q.model_answer)h+='<span class="mu">Model answer:</span> '+esc(q.model_answer)+'<br>';
     h+='Marks: <input type="number" min="0" max="'+d.max+'" step="0.5" class="gm" data-q="'+d.question_id+'" value="'+(d.got==null?'':d.got)+'" style="width:80px"> / '+d.max+'</div>';
   });
@@ -430,7 +518,7 @@ function pdfApply(q,raw){
 }
 function pdfView(){
   var units=[];T.qs.forEach(function(q){if(units.indexOf(q.unit)<0)units.push(q.unit)});
-  var h='<h3>Upload questions from PDF</h3><p class="mu">The PDF must contain selectable text (made in Word or Google Docs), not a scanned picture. Questions must be numbered 1. 2. 3. and options written A. B. C. D. The marking guide lists answers like: 1. B, 2. True, 3. answer text.</p>';
+  var h='<h3>Upload questions from PDF</h3><p class="mu">The PDF must contain selectable text (made in Word or Google Docs), not a scanned picture. Questions must be numbered 1. 2. 3. and options written A. B. C. D. The marking guide lists answers like: 1. B, 2. True, 3. answer text. Pictures inside the PDF are not imported: add them afterwards with the Add image button in the Questions tab.</p>';
   h+='<div class="row"><input id="pu_u" list="pu_ul" placeholder="Unit (e.g. UNIT 1)"><datalist id="pu_ul">'+units.map(function(u){return'<option value="'+esc(u)+'">'}).join('')+'</datalist><select id="pu_l"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>';
   h+='<p class="mu">Questions PDF:<br><input type="file" id="pu_q" accept=".pdf"></p><p class="mu">Marking guide PDF (answers):<br><input type="file" id="pu_g" accept=".pdf"></p>';
   h+='<p><button class="pri" onclick="BYAT.pdfRead()">Read PDFs</button> <span id="pu_s" class="mu"></span></p><div id="pu_p"></div>';
@@ -482,5 +570,5 @@ function pdfSave(){
     });
   })(0);
 }
-window.BYAT={html:html,load:load,v:v,lvl:lvl,qt:qt,saveQ:saveQ,delQ:delQ,tpl:tpl,csv:csv,doImport:doImport,pub:pub,delA:delA,refPick:refPick,saveA:saveA,res:res,grade:grade,saveG:saveG,gbCsv:gbCsv,gbSync:gbSync,pdfView:pdfView,pdfRead:pdfRead,pdfSave:pdfSave};
+window.BYAT={html:html,load:load,v:v,lvl:lvl,qt:qt,saveQ:saveQ,delQ:delQ,tpl:tpl,csv:csv,doImport:doImport,pub:pub,share:share,delA:delA,refPick:refPick,allU:allU,saveA:saveA,res:res,grade:grade,saveG:saveG,gbCsv:gbCsv,gbSync:gbSync,pdfView:pdfView,pdfRead:pdfRead,pdfSave:pdfSave,pickImg:pickImg,clrImg:clrImg,setImg:setImg,rmImg:rmImg};
 })();
