@@ -270,6 +270,7 @@ function naView(){
   h+='<div class="row"><label class="mu">Pass mark % <input id="a_p" type="number" value="50" style="width:70px"></label><label class="mu">Attempts <input id="a_n" type="number" value="3" min="1" style="width:60px"></label><label class="mu">Total marks (blank = sum of questions) <input id="a_tm" type="number" style="width:80px"></label></div>';
   h+='<div class="row"><select id="a_sp"><option value="best">Record best score</option><option value="latest">Record latest score</option></select><label class="mu">Time limit in minutes (blank = none) <input id="a_d" type="number" style="width:80px"></label></div>';
   h+='<div class="row"><label class="mu">Opens <input id="a_o" type="datetime-local"></label><label class="mu">Due <input id="a_e" type="datetime-local"></label></div>';
+  h+='<p><b>Instructions for students</b> <span class="mu">(optional, shown at the top of the assessment)</span></p><textarea id="a_i" rows="4" placeholder="e.g. Answer all questions. Show your working." style="width:100%"></textarea>';
   h+='<p><b>Select questions:</b></p><div id="a_qs"></div>';
   h+='<p><button onclick="BYAT.saveA(false)">💾 Save only</button> <button class="pri" onclick="BYAT.saveA(true)">🚀 Save and Publish</button> <span id="a_s" class="mu"></span></p>';
   box(h);refPick();
@@ -291,7 +292,7 @@ function saveA(publish){
   var row={title:val('a_t'),kind:val('a_k'),class_name:cn(),unit:selU().join(', '),level:val('a_l')||null,
     pass_percent:parseFloat(val('a_p'))||50,max_attempts:parseInt(val('a_n'),10)||3,score_policy:val('a_sp'),
     total_marks:val('a_tm')?parseFloat(val('a_tm')):null,duration_minutes:val('a_d')?parseInt(val('a_d'),10):null,
-    opens_at:iso(val('a_o')),due_at:iso(val('a_e')),published:!!publish};
+    opens_at:iso(val('a_o')),due_at:iso(val('a_e')),instructions:val('a_i')||null,published:!!publish};
   s.textContent='Saving…';
   sb().from('assessments').insert(row).select('id').single().then(function(r){
     if(r.error)throw r.error;
