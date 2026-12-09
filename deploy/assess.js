@@ -39,6 +39,10 @@ function list(){
   }).catch(fail);
 }
 
+function qimg(u){
+  if(!u||!/^https?:\/\//.test(u))return'';
+  return'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="Ishusho y\'ikibazo" style="display:block;max-width:100%;max-height:360px;margin:8px 0;border:1px solid #ddd;border-radius:6px"></a>';
+}
 function start(id){
   stop();
   S.render('<div class="card"><p class="mu">Biraza…</p></div>');
@@ -86,7 +90,7 @@ function quiz(d){
   if(d.ends_at)h+='<p><b>Igihe gisigaye: <span id="bya_t">…</span></b></p>';
   d.questions.forEach(function(q,i){
     var sv=S.saved[q.id];
-    h+='<div style="margin:14px 0"><p><b>'+(i+1)+'.</b> '+esc(q.question)+' <span class="mu">('+q.marks+')</span></p>';
+    h+='<div style="margin:14px 0"><p><b>'+(i+1)+'.</b> '+esc(q.question)+' <span class="mu">('+q.marks+')</span></p>'+qimg(q.image_url);
     if(q.type==='mcq'){['a','b','c','d'].forEach(function(k){if(q[k])h+='<label style="display:block;margin:4px 0"><input type="radio" name="q_'+q.id+'" data-q="'+q.id+'" value="'+k.toUpperCase()+'"'+(String(sv).toUpperCase()===k.toUpperCase()?' checked':'')+' onchange="BYA.dirty()"> '+k.toUpperCase()+'. '+esc(q[k])+'</label>'})}
     else if(q.type==='truefalse'){[['true','Ukuri'],['false','Ikinyoma']].forEach(function(o){h+='<label style="display:block;margin:4px 0"><input type="radio" name="q_'+q.id+'" data-q="'+q.id+'" value="'+o[0]+'"'+(String(sv)===o[0]?' checked':'')+' onchange="BYA.dirty()"> '+o[1]+'</label>'})}
     else if(q.type==='fill')h+='<input data-q="'+q.id+'" value="'+esc(sv||'')+'" oninput="BYA.dirty()" style="width:100%;max-width:420px">';
@@ -140,7 +144,7 @@ function showResult(r){r=remapResult(r);
   h+='<p class="mu">Inshuro zisigaye: '+r.attempts_left+'</p>';
   (r.review||[]).forEach(function(x,i){
     var ok=x.correct,ic=x.type==='open'?'📝':(ok?'✅':'❌');
-    h+='<div style="border-top:1px solid #ddd;padding:8px 0"><b>'+(i+1)+'. '+ic+'</b> '+esc(x.question)+' <span class="mu">('+(x.got==null?'?':x.got)+'/'+x.max+')</span><br>';
+    h+='<div style="border-top:1px solid #ddd;padding:8px 0"><b>'+(i+1)+'. '+ic+'</b> '+esc(x.question)+' <span class="mu">('+(x.got==null?'?':x.got)+'/'+x.max+')</span><br>'+qimg(x.image_url);
     h+='Igisubizo cyawe: '+esc(x.your_answer||'—')+'<br>';
     if(x.correct_answer)h+='Igisubizo cyiza: <b>'+esc(String(x.correct_answer).split('|').join(' / '))+'</b><br>';
     if(x.explanation)h+='<span class="mu">'+esc(x.explanation)+'</span>';
