@@ -114,8 +114,11 @@ function rng(seed){var h=1779033703^seed.length;for(var i=0;i<seed.length;i++){h
 function shufArr(a,r){for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function shuffleQuiz(d){
   var r=rng(String(d.attempt_id)),map={},inv={},store={};
-  var qs=d.questions.slice().sort(function(x,y){return String(x.id)<String(y.id)?-1:1});
-  shufArr(qs,r);
+  var gs=[],gm={};
+  d.questions.forEach(function(q){var k=q.stem&&String(q.stem).trim()?'s:'+String(q.stem).trim():'';if(k){if(!gm[k]){gm[k]=[];gs.push(gm[k])}gm[k].push(q)}else gs.push([q])});
+  gs.sort(function(x,y){return String(x[0].id)<String(y[0].id)?-1:1});
+  shufArr(gs,r);
+  var qs=[].concat.apply([],gs);
   qs=qs.map(function(q){
     if(q.type!=='mcq')return q;
     var ks=['a','b','c','d'].filter(function(k){return q[k]}),o=shufArr(ks.slice(),r),n={},m={},iv={};
@@ -151,7 +154,8 @@ function quiz(d){
   h+='<div id="bya_nav" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">'+d.questions.map(function(q,i){return'<button type="button" id="bya_nb'+i+'" onclick="BYA.go('+i+')">'+(i+1)+'</button>'}).join('')+'</div>';
   d.questions.forEach(function(q,i){
     var sv=S.saved[q.id];
-    h+='<div class="bya_q" id="bya_q'+i+'" style="margin:14px 0;display:'+(i?'none':'block')+'"><p><b>'+(i+1)+'/'+d.questions.length+'.</b> '+esc(q.question)+' <span class="mu">('+q.marks+')</span></p>'+qimg(q.image_url);
+    var st=q.stem&&String(q.stem).trim()?'<div style="background:#f5f7fa;border-left:4px solid #1e8e3e;border-radius:6px;padding:8px 10px;margin:6px 0;white-space:pre-wrap">'+esc(q.stem)+'</div>':'';
+    h+='<div class="bya_q" id="bya_q'+i+'" style="margin:14px 0;display:'+(i?'none':'block')+'">'+st+(st?qimg(q.image_url):'')+'<p><b>'+(i+1)+'/'+d.questions.length+'.</b> '+(q.part?'<b>'+esc(q.part)+')</b> ':'')+esc(q.question)+' <span class="mu">('+q.marks+')</span></p>'+(st?'':qimg(q.image_url));
     if(q.type==='mcq'){['a','b','c','d'].forEach(function(k){if(q[k])h+='<label style="display:block;margin:4px 0"><input type="radio" name="q_'+q.id+'" data-q="'+q.id+'" value="'+k.toUpperCase()+'"'+(String(sv).toUpperCase()===k.toUpperCase()?' checked':'')+' onchange="BYA.dirty()"> '+k.toUpperCase()+'. '+esc(q[k])+'</label>'})}
     else if(q.type==='truefalse'){[['true','Ukuri'],['false','Ikinyoma']].forEach(function(o){h+='<label style="display:block;margin:4px 0"><input type="radio" name="q_'+q.id+'" data-q="'+q.id+'" value="'+o[0]+'"'+(String(sv)===o[0]?' checked':'')+' onchange="BYA.dirty()"> '+o[1]+'</label>'})}
     else if(q.type==='fill')h+='<input data-q="'+q.id+'" value="'+esc(sv||'')+'" oninput="BYA.dirty()" style="width:100%;max-width:420px">';
@@ -238,7 +242,7 @@ function showResult(r){r=remapResult(r);
   h+='<p class="mu">Inshuro zisigaye: '+r.attempts_left+'</p>';
   (r.review||[]).forEach(function(x,i){
     var ok=x.correct,ic=x.type==='open'?'📝':(ok?'✅':'❌');
-    h+='<div style="border-top:1px solid #ddd;padding:8px 0"><b>'+(i+1)+'. '+ic+'</b> '+esc(x.question)+' <span style="font-weight:600;color:'+(x.type==='open'?'#666':(x.correct?BLUE:RED))+'">('+(x.got==null?'?':x.got)+'/'+x.max+')</span><br>'+qimg(x.image_url);
+    h+='<div style="border-top:1px solid #ddd;padding:8px 0">'+(x.stem?'<div class="mu" style="white-space:pre-wrap;border-left:3px solid #ccc;padding-left:8px;margin:4px 0">'+esc(x.stem)+'</div>':'')+'<b>'+(i+1)+'. '+ic+'</b> '+(x.part?'<b>'+esc(x.part)+')</b> ':'')+esc(x.question)+' <span style="font-weight:600;color:'+(x.type==='open'?'#666':(x.correct?BLUE:RED))+'">('+(x.got==null?'?':x.got)+'/'+x.max+')</span><br>'+qimg(x.image_url);
     h+='Igisubizo cyawe: '+esc(x.your_answer||'—')+'<br>';
     if(x.correct_answer)h+='Igisubizo cyiza: <b>'+esc(String(x.correct_answer).split('|').join(' / '))+'</b><br>';
     if(x.explanation)h+='<span class="mu">'+esc(x.explanation)+'</span>';

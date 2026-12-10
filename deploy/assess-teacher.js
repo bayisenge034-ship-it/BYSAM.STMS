@@ -48,7 +48,7 @@ function pickImg(inp){
 }
 function clrImg(){
   if(T.newImg)rmFile(T.newImg);
-  T.newImg=null;
+  T.newImg=null;T.keepImg=null;
   var p=g('q_ip'),s=g('q_is'),f=g('q_img');
   if(p)p.innerHTML='';if(s)s.textContent='';if(f)f.value='';
 }
@@ -58,7 +58,7 @@ function setImg(id,inp){
   upImg(f).then(function(u){
     return sb().from('assessment_questions').update({image_url:u}).eq('id',id).then(function(r){
       if(r.error){rmFile(u);throw r.error}
-      if(old)rmFile(old);
+      if(old)rmSaved(old,id);
       load();
     });
   }).catch(function(e){alert('Error: '+(e&&e.message||e))});
@@ -68,7 +68,7 @@ function rmImg(id){
   var q=T.qs.filter(function(x){return x.id===id})[0],old=q&&q.image_url;
   sb().from('assessment_questions').update({image_url:null}).eq('id',id).then(function(r){
     if(r.error){alert('Error: '+r.error.message);return}
-    if(old)rmFile(old);
+    if(old)rmSaved(old,id);
     load();
   });
 }
@@ -100,7 +100,7 @@ function load(){
 }
 function v(w){
   if(T.newImg){rmFile(T.newImg);T.newImg=null}
-  T.view=w;draw();
+  T.keep=null;T.keepImg=null;T.view=w;draw();
 }
 function draw(){
   if(!g('asm-box'))return;
@@ -108,8 +108,28 @@ function draw(){
 }
 
 /* ---------- QUESTIONS ---------- */
+var ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
+function nextPart(p){
+  p=String(p||'').trim();if(!p)return '';
+  var i=ROM.indexOf(p.toUpperCase());
+  if(i>=0&&i<ROM.length-1){var n=ROM[i+1];return p===p.toLowerCase()?n.toLowerCase():n}
+  if(/^[a-y]$/i.test(p))return String.fromCharCode(p.charCodeAt(0)+1);
+  if(/^\d+$/.test(p))return String(parseInt(p,10)+1);
+  return p;
+}
+function applyKeep(){
+  var k=T.keep;if(!k)return;
+  function sv(id,v){var e=g(id);if(e&&v!=null)e.value=v}
+  sv('q_u',k.unit);sv('q_l',k.level);sv('q_t',k.type);qt();sv('q_m',k.marks);sv('q_bk',k.book);sv('q_st',k.stem);sv('q_pt',k.part);
+  var c=g('q_keep');if(c)c.checked=true;
+  if(T.keepImg){g('q_ip').innerHTML=imgTag(T.keepImg,200)+'<button onclick="BYAT.clrKeep()">Do not reuse image</button>';g('q_is').textContent='The same image as the previous sub-question will be used.'}
+}
+function clrKeep(){T.keepImg=null;var p=g('q_ip'),s=g('q_is');if(p)p.innerHTML='';if(s)s.textContent=''}
+function rmSaved(u,id){var used=T.qs.some(function(x){return x.id!==id&&x.image_url===u});if(!used)rmFile(u)}
 function qForm(){
   return '<div class="row"><input id="q_u" placeholder="Unit (e.g. Unit 4)"><select id="q_l" onchange="BYAT.lvl()"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select><select id="q_t" onchange="BYAT.qt()"><option value="mcq">Multiple choice (A-D)</option><option value="truefalse">True / False</option><option value="fill">Fill in the blank</option><option value="open">Written answer (open)</option></select><input id="q_m" type="number" step="0.5" min="0" value="1" style="width:80px" title="Marks"></div>'
+   +'<textarea id="q_st" rows="2" placeholder="Shared passage or instruction for a group of sub-questions (optional), e.g. Choose the best answer and circle the letter." style="width:100%"></textarea>'
+   +'<div class="row"><input id="q_pt" placeholder="Part label (optional): I, II, a, b, 2(i)" style="max-width:280px"> <label class="mu"><input type="checkbox" id="q_keep"> Keep the shared text and image for the next sub-question</label></div>'
    +'<textarea id="q_q" rows="3" placeholder="Question" style="width:100%"></textarea>'
    +'<div class="row"><label class="mu">🖼 Image or graph (optional, max 5 MB) <input type="file" id="q_img" accept="image/*" onchange="BYAT.pickImg(this)"></label> <span id="q_is" class="mu"></span></div><div id="q_ip"></div>'
    +'<div id="q_o"><input id="q_a" placeholder="Option A"> <input id="q_b" placeholder="Option B"> <input id="q_c" placeholder="Option C"> <input id="q_d" placeholder="Option D"></div>'
@@ -124,7 +144,7 @@ function qView(){
   h+='<h3>Questions for '+esc(cn())+' ('+T.qs.length+')</h3>';
   if(!T.qs.length)h+='<p class="mu">No questions yet.</p>';
   T.qs.forEach(function(q){
-    h+='<div style="border-top:1px solid #ddd;padding:6px 0"><span class="mu">'+esc(q.unit)+' · '+esc(q.level)+' · '+esc(q.qtype)+' · '+q.marks+' marks'+(q.image_url?' · 🖼':'')+'</span><br>'+esc(q.question.slice(0,180))
+    h+='<div style="border-top:1px solid #ddd;padding:6px 0"><span class="mu">'+esc(q.unit)+' · '+esc(q.level)+' · '+esc(q.qtype)+' · '+q.marks+' marks'+(q.image_url?' · 🖼':'')+'</span><br>'+(q.stem?'<div class="mu" style="font-style:italic;white-space:pre-wrap">'+esc(q.stem.slice(0,140))+'</div>':'')+(q.part_label?'<b>'+esc(q.part_label)+')</b> ':'')+esc(q.question.slice(0,180))
       +imgTag(q.image_url,200)
       +' <button onclick="BYAT.delQ(\''+q.id+'\')">Delete</button> '
       +'<label class="mu" style="cursor:pointer">'+(q.image_url?'🔄 Change image':'🖼 Add image')+' <input type="file" accept="image/*" style="display:none" onchange="BYAT.setImg(\''+q.id+'\',this)"></label>'
@@ -132,6 +152,7 @@ function qView(){
       +'</div>';
   });
   box(h);
+  applyKeep();
 }
 function lvl(){var l=val('q_l'),m=g('q_m');if(m)m.value=LVM[l]||1}
 function qt(){
@@ -148,7 +169,7 @@ function buildQ(o,rowNo){
   var m=parseFloat(o.marks);if(isNaN(m)||m<0)m=LVM[l]||1;
   var r={class_name:o.cls||cn(),unit:o.unit,level:l,qtype:t,book_ref:o.book||null,question:o.question,
     option_a:o.a||null,option_b:o.b||null,option_c:o.c||null,option_d:o.d||null,
-    correct_answer:null,model_answer:null,marks:m,explanation:o.explanation||null,image_url:o.image||null};
+    correct_answer:null,model_answer:null,marks:m,explanation:o.explanation||null,image_url:o.image||null,stem:o.stem||null,part_label:o.part||null};
   if(t==='mcq'){var k=(o.correct||'').toUpperCase();if(!/^[ABCD]$/.test(k))e.push('correct must be A, B, C or D');else if(!r['option_'+k.toLowerCase()])e.push('option '+k+' is empty');if(!r.option_a||!r.option_b)e.push('at least A and B are required');r.correct_answer=k}
   else if(t==='truefalse'){var x=tf(o.correct);if(!x)e.push('correct must be true or false');r.correct_answer=x}
   else if(t==='fill'){if(!o.correct)e.push('correct answer is missing');r.correct_answer=o.correct||null}
@@ -156,12 +177,15 @@ function buildQ(o,rowNo){
   return {row:r,errors:e,line:rowNo};
 }
 function saveQ(){
-  var o={unit:val('q_u'),level:val('q_l'),type:val('q_t'),question:val('q_q'),a:val('q_a'),b:val('q_b'),c:val('q_c'),d:val('q_d'),correct:val('q_k'),marks:val('q_m'),explanation:val('q_e'),book:val('q_bk'),image:T.newImg};
+  var o={unit:val('q_u'),level:val('q_l'),type:val('q_t'),question:val('q_q'),a:val('q_a'),b:val('q_b'),c:val('q_c'),d:val('q_d'),correct:val('q_k'),marks:val('q_m'),explanation:val('q_e'),book:val('q_bk'),stem:val('q_st'),part:val('q_pt'),image:T.newImg||T.keepImg||null};
   var b=buildQ(o,0),s=g('q_s');
   if(b.errors.length){s.textContent=b.errors.join('; ');return}
   s.textContent='Saving…';
   sb().from('assessment_questions').insert(b.row).then(function(r){
     if(r.error){s.textContent='Error: '+r.error.message;return}
+    var kp=g('q_keep')&&g('q_keep').checked;
+    T.keep=kp?{stem:o.stem,part:nextPart(o.part),unit:o.unit,level:o.level,type:o.type,marks:o.marks,book:o.book}:null;
+    T.keepImg=kp?(o.image||null):null;
     T.newImg=null;
     load();
   });
@@ -171,7 +195,7 @@ function delQ(id){
   var q=T.qs.filter(function(x){return x.id===id})[0],old=q&&q.image_url;
   sb().from('assessment_questions').delete().eq('id',id).then(function(r){
     if(r.error){alert(/foreign|violates/i.test(r.error.message)?'This question is used in an assessment. Remove it from the assessment or delete the assessment first.':'Error: '+r.error.message);return}
-    if(old)rmFile(old);
+    if(old)rmSaved(old,id);
     load();
   });
 }
@@ -282,7 +306,7 @@ function refPick(){
   if(!us.length){el.innerHTML='<p class="mu">Tick at least one unit.</p>';return}
   var qs=T.qs.filter(function(q){return us.indexOf(q.unit)>=0&&(!l||q.level===l)});
   if(!qs.length){el.innerHTML='<p class="mu">No questions for the selected unit(s) and level.</p>';return}
-  el.innerHTML='<p class="mu">'+qs.length+' questions available</p>'+qs.map(function(q){return'<label style="display:block;margin:3px 0"><input type="checkbox" class="a_cb" value="'+q.id+'" checked> <span class="mu">['+esc(q.unit)+' · '+q.level+' · '+q.qtype+' · '+q.marks+(q.image_url?' · 🖼':'')+']</span> '+esc(q.question.slice(0,120))+'</label>'}).join('');
+  el.innerHTML='<p class="mu">'+qs.length+' questions available</p>'+qs.map(function(q){return'<label style="display:block;margin:3px 0"><input type="checkbox" class="a_cb" value="'+q.id+'" checked> <span class="mu">['+esc(q.unit)+' · '+q.level+' · '+q.qtype+' · '+q.marks+(q.image_url?' · 🖼':'')+']</span> '+(q.part_label?esc(q.part_label)+') ':'')+(q.stem?'<i class="mu">['+esc(q.stem.slice(0,40))+'...] </i>':'')+esc(q.question.slice(0,120))+'</label>'}).join('');
 }
 function saveA(publish){
   var s=g('a_s'),ids=[].slice.call(document.querySelectorAll('.a_cb')).filter(function(c){return c.checked}).map(function(c){return c.value});
@@ -571,5 +595,5 @@ function pdfSave(){
     });
   })(0);
 }
-window.BYAT={html:html,load:load,v:v,lvl:lvl,qt:qt,saveQ:saveQ,delQ:delQ,tpl:tpl,csv:csv,doImport:doImport,pub:pub,share:share,delA:delA,refPick:refPick,allU:allU,saveA:saveA,res:res,grade:grade,saveG:saveG,gbCsv:gbCsv,gbSync:gbSync,pdfView:pdfView,pdfRead:pdfRead,pdfSave:pdfSave,pickImg:pickImg,clrImg:clrImg,setImg:setImg,rmImg:rmImg};
+window.BYAT={html:html,load:load,v:v,lvl:lvl,qt:qt,saveQ:saveQ,delQ:delQ,tpl:tpl,csv:csv,doImport:doImport,pub:pub,share:share,delA:delA,refPick:refPick,clrKeep:clrKeep,allU:allU,saveA:saveA,res:res,grade:grade,saveG:saveG,gbCsv:gbCsv,gbSync:gbSync,pdfView:pdfView,pdfRead:pdfRead,pdfSave:pdfSave,pickImg:pickImg,clrImg:clrImg,setImg:setImg,rmImg:rmImg};
 })();
