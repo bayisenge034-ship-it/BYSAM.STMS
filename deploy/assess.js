@@ -78,7 +78,7 @@ function list(){
       var left=a.max_attempts-a.attempts_used,r=a.result;
       h+='<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0">';
       h+='<b>'+esc(a.title)+'</b> <span class="mu">('+esc(KL[a.kind]||a.kind)+(a.level?' · '+LV[a.level]:'')+')</span><br>';
-      h+='<span class="mu">Gutsinda: '+a.pass_percent+'%'+(a.duration_minutes?' · Igihe: '+a.duration_minutes+' min':'')+(a.due_at?' · Gusoza: '+esc(fmt(a.due_at)):'')+' · Inshuro zisigaye: '+Math.max(left,0)+'</span><br>';
+      h+='<span class="mu">Gutsinda: '+a.pass_percent+'%'+((a.total_marks||(r&&r.max_score))?' ('+(Math.round(a.pass_percent*(a.total_marks||r.max_score))/100)+'/'+(a.total_marks||r.max_score)+')':'')+(a.duration_minutes?' · Igihe: '+a.duration_minutes+' min':'')+(a.due_at?' · Gusoza: '+esc(fmt(a.due_at)):'')+' · Inshuro zisigaye: '+Math.max(left,0)+'</span><br>';
       if(r){
         if(r.status==='pending_review')h+='<span>⏳ Utegereje ko mwarimu akosora.</span><br>';
         else h+='<span style="color:'+(r.passed?BLUE:RED)+'">Amanota meza: <b>'+r.score+'/'+r.max_score+'</b> ('+r.percent+'%) · Grade <b>'+esc(r.grade)+'</b> · '+(r.passed?'✅ Watsinze':'❌ Ntiwatsinze')+'</span><br>';
@@ -237,7 +237,7 @@ function showResult(r){r=remapResult(r);
   stop();
   var h='<div class="card"><h2>'+esc(r.title)+'</h2>';
   if(r.status==='pending_review')h+='<p>⏳ Ibibazo byo kwandika bitegereje mwarimu. Amanota yose azagaragara amaze gukosora.</p>';
-  else h+='<p style="font-size:1.2em;font-weight:600;color:'+(r.passed?BLUE:RED)+'"><b>'+r.score+'/'+r.max_score+'</b> ('+r.percent+'%) · Grade <b>'+esc(r.grade)+'</b>'+(r.grade_label?' · '+esc(r.grade_label):'')+'<br>'+(r.passed?'✅ Watsinze':'❌ Ntiwatsinze (gutsinda: '+r.pass_percent+'%)')+'</p>';
+  else h+='<p style="font-size:1.2em;font-weight:600;color:'+(r.passed?BLUE:RED)+'"><b>'+r.score+'/'+r.max_score+'</b> ('+r.percent+'%) · Grade <b>'+esc(r.grade)+'</b>'+(r.grade_label?' · '+esc(r.grade_label):'')+'<br>'+(r.passed?'✅ Watsinze':'❌ Ntiwatsinze (gutsinda: '+r.pass_percent+'%'+(r.max_score?' = '+(Math.round(r.pass_percent*r.max_score)/100)+'/'+r.max_score:'')+')')+'</p>';
   if(r.late)h+='<p class="mu">Wohereje igihe cyararenze; hakoreshejwe ibisubizo byabitswe.</p>';
   h+='<p class="mu">Inshuro zisigaye: '+r.attempts_left+'</p>';
   (r.review||[]).forEach(function(x,i){
