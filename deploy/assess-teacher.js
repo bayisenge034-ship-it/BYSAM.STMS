@@ -259,7 +259,7 @@ function aView(){
   if(!T.as.length)h+='<p class="mu">No assessments yet.</p>';
   T.as.forEach(function(a){
     h+='<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><b>'+esc(a.title)+'</b> <span class="mu">('+esc(KL[a.kind]||a.kind)+(a.unit?' · '+esc(a.unit):'')+' · '+(a.level?a.level:'Mixed')+')</span><br>';
-    h+='<span class="mu">Questions: '+(T.cnt[a.id]||0)+' · Pass mark: '+a.pass_percent+'% · Attempts: '+a.max_attempts+(a.total_marks?' · Out of: '+a.total_marks:'')+(a.duration_minutes?' · '+a.duration_minutes+' min':'')+(a.due_at?' · Due: '+esc(new Date(a.due_at).toLocaleString()):'')+'</span><br>';
+    h+='<span class="mu">Questions: '+(T.cnt[a.id]||0)+' · Pass mark: '+a.pass_percent+'%'+(a.total_marks?' ('+(Math.round(a.pass_percent*a.total_marks)/100)+'/'+a.total_marks+')':'')+' · Attempts: '+a.max_attempts+(a.total_marks?' · Out of: '+a.total_marks:'')+(a.duration_minutes?' · '+a.duration_minutes+' min':'')+(a.due_at?' · Due: '+esc(new Date(a.due_at).toLocaleString()):'')+'</span><br>';
     h+=(a.published?'✅ Published (students can see it)':'⏸ Not published')+'<br>';
     h+='<button onclick="BYAT.pub(\''+a.id+'\','+(!a.published)+')">'+(a.published?'Unpublish':'Publish')+'</button> <button onclick="BYAT.share(\''+a.id+'\')">Share</button> <button onclick="BYAT.res(\''+a.id+'\')">Results</button> <button onclick="BYAT.delA(\''+a.id+'\')">Delete</button></div>';
   });
@@ -291,7 +291,7 @@ function naView(){
   h+='<p><b>Units</b> <span class="mu">(tick one or more)</span> <a href="#" onclick="BYAT.allU(true);return false">Select all</a> · <a href="#" onclick="BYAT.allU(false);return false">Clear</a></p>';
   h+='<div class="row" id="a_us">'+units.map(function(u,i){return'<label style="margin-right:12px"><input type="checkbox" class="a_ub" value="'+esc(u)+'"'+(i===0?' checked':'')+' onchange="BYAT.refPick()"> '+esc(u)+'</label>'}).join('')+'</div>';
   h+='<div class="row"><select id="a_l" onchange="BYAT.refPick()"><option value="">Mixed (easy + medium + hard)</option><option value="easy">Easy only</option><option value="medium">Medium only</option><option value="hard">Hard only</option></select></div>';
-  h+='<div class="row"><label class="mu">Pass mark % <input id="a_p" type="number" value="50" style="width:70px"></label><label class="mu">Attempts <input id="a_n" type="number" value="3" min="1" style="width:60px"></label><label class="mu">Total marks (blank = sum of questions) <input id="a_tm" type="number" style="width:80px"></label></div>';
+  h+='<div class="row"><label class="mu">Pass mark (marks) <input id="a_pm" type="number" step="0.5" min="0" placeholder="e.g. 5" style="width:80px"></label><label class="mu">or Pass mark % <input id="a_p" type="number" value="50" style="width:70px"></label><label class="mu">Attempts <input id="a_n" type="number" value="3" min="1" style="width:60px"></label><label class="mu">Total marks (blank = sum of questions) <input id="a_tm" type="number" style="width:80px"></label></div>';
   h+='<div class="row"><select id="a_sp"><option value="best">Record best score</option><option value="latest">Record latest score</option></select><label class="mu">Time limit in minutes (blank = none) <input id="a_d" type="number" style="width:80px"></label></div>';
   h+='<div class="row"><label class="mu">Opens <input id="a_o" type="datetime-local"></label><label class="mu">Due <input id="a_e" type="datetime-local"></label></div>';
   h+='<p><b>Instructions for students</b> <span class="mu">(optional, shown at the top of the assessment)</span></p><textarea id="a_i" rows="4" placeholder="e.g. Answer all questions. Show your working." style="width:100%"></textarea>';
@@ -313,8 +313,11 @@ function saveA(publish){
   if(!val('a_t')){s.textContent='Enter a title.';return}
   if(!selU().length){s.textContent='Tick at least one unit.';return}
   if(!ids.length){s.textContent='Select at least one question.';return}
+  var tot=val('a_tm')?parseFloat(val('a_tm')):ids.reduce(function(sum,id){var qq=T.qs.filter(function(x){return x.id===id})[0];return sum+(qq?Number(qq.marks)||0:0)},0);
+  var pp=parseFloat(val('a_p'))||50;
+  if(val('a_pm')){var pmv=parseFloat(val('a_pm'));if(isNaN(pmv)||pmv<0||!tot||pmv>tot){s.textContent='Pass mark must be between 0 and '+tot+'.';return}pp=Math.round(pmv/tot*1000)/10}
   var row={title:val('a_t'),kind:val('a_k'),class_name:cn(),unit:selU().join(', '),level:val('a_l')||null,
-    pass_percent:parseFloat(val('a_p'))||50,max_attempts:parseInt(val('a_n'),10)||3,score_policy:val('a_sp'),
+    pass_percent:pp,max_attempts:parseInt(val('a_n'),10)||3,score_policy:val('a_sp'),
     total_marks:val('a_tm')?parseFloat(val('a_tm')):null,duration_minutes:val('a_d')?parseInt(val('a_d'),10):null,
     opens_at:iso(val('a_o')),due_at:iso(val('a_e')),instructions:val('a_i')||null,published:!!publish};
   s.textContent='Saving…';
